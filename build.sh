@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Minimal SDK build. No network access, wrapper downloads or runtime libraries.
 set -euo pipefail
+export TZ=UTC
 cd "$(dirname "$0")"
 if [[ -n "${JAVA_HOME:-}" ]]; then export PATH="$JAVA_HOME/bin:$PATH"; fi
 mkdir -p build
@@ -19,7 +20,7 @@ aapt2 compile --dir "$src/res" -o "$out/res.zip"
 aapt2 link -I "$api" --manifest "$src/AndroidManifest.xml" --java "$out" "$out/res.zip" -o "$out/raw.apk"
 javac --release 11 -encoding UTF-8 -classpath "$api" -d "$out/classes" "$src/$java_dir/"*.java "$out/local/duke/memory/R.java"
 d8 --min-api 33 --lib "$api" --output "$out/dex" "$out"/classes/local/duke/memory/*.class
-(cd "$out/dex" && zip -q ../raw.apk classes.dex)
+(cd "$out/dex" && touch -t 200001010000 classes.dex && zip -Xq ../raw.apk classes.dex)
 zipalign -f 4 "$out/raw.apk" "$out/aligned.apk"
 if [[ -n "${DUKE_KEYSTORE:-}" ]]; then
   : "${DUKE_PASS_FILE:?Provide a password file outside this checkout}"
