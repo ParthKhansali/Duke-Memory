@@ -17,13 +17,49 @@ final class Devices {
     return p.getString("name." + id, id);
   }
 
+  // Only v1 / v2 installs can have enabled and no explicit profile collection.
+  private static Set<String> saved(SharedPreferences p) {
+    return p.getStringSet(
+        "devices",
+        p.contains("enabled") || p.contains("level")
+            ? Collections.singleton(LEGACY)
+            : Collections.emptySet());
+  }
+
   static Set<String> list(SharedPreferences p) {
-    return new TreeSet<>(
-        p.getStringSet(
-            "devices",
-            p.contains("enabled") || p.contains("level")
-                ? Collections.singleton(LEGACY)
-                : Collections.emptySet()));
+    return new TreeSet<>(saved(p));
+  }
+
+  static boolean paused(SharedPreferences p, String id) {
+    return id != null && !id.isEmpty() && p.getBoolean(key(id, "paused"), false);
+  }
+
+  // Called only after consent. Opening an upgraded installation must never turn it back on.
+  static boolean arm(Context c) {
+    if (c.checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) != 0) return false;
+    SharedPreferences p = Watch.prefs(c);
+    Set<String> existing = list(p);
+    p.edit()
+        .putStringSet("devices", existing)
+        .putBoolean("armed", existing.isEmpty())
+        .putBoolean("enabled", true)
+        .apply();
+    Watch.start(c, false);
+    return true;
+  }
+
+  // Consume the single-use setup flag only for a stable, uniquely routed stereo device.
+  static void enrollIfArmed(Context c) {
+    SharedPreferences p = Watch.prefs(c);
+    if (!p.getBoolean("armed", false) || !Watch.enabled(c) || !saved(p).isEmpty()) return;
+    AudioManager a = c.getSystemService(AudioManager.class);
+    if (a.getMode() != AudioManager.MODE_NORMAL || a.isVolumeFixed()) return;
+    AudioDeviceInfo device = output(a);
+    if (device == null || device.getType() != AudioDeviceInfo.TYPE_BLUETOOTH_A2DP) return;
+    AudioDeviceInfo latest = output(a);
+    if (latest != null
+        && latest.getId() == device.getId()
+        && Objects.equals(device.getAddress(), latest.getAddress())) add(p, latest);
   }
 
   static String key(String id, String field) {
@@ -31,7 +67,7 @@ final class Devices {
   }
 
   static String resolve(SharedPreferences p, String id, String name) {
-    Set<String> devices = list(p);
+    Set<String> devices = saved(p);
     if (!id.isEmpty() && devices.contains(id)) return id;
     if (devices.contains(LEGACY) && LEGACY.equalsIgnoreCase(name.trim())) return LEGACY;
     return null;
@@ -42,7 +78,7 @@ final class Devices {
     SharedPreferences prefs = Watch.prefs(c);
     String address = address(d.getAddress());
     String match = resolve(prefs, address, String.valueOf(d.getProductName()));
-    if (match != null || address.isEmpty() || !list(prefs).contains(LEGACY)) return match;
+    if (match != null || address.isEmpty() || !saved(prefs).contains(LEGACY)) return match;
     // Some Samsung routes report a generic product name. Keep the v2 Bluetooth name fallback.
     try {
       android.bluetooth.BluetoothAdapter adapter =
@@ -55,8 +91,11 @@ final class Devices {
     return null;
   }
 
-  static boolean known(Context c, BluetoothDevice d) {
-    return resolve(Watch.prefs(c), address(d.getAddress()), String.valueOf(d.getName())) != null;
+  static String connectionId(Context c, BluetoothDevice d) {
+    SharedPreferences p = Watch.prefs(c);
+    String id = address(d.getAddress());
+    if (!id.isEmpty() && saved(p).contains(id)) return id;
+    return saved(p).contains(LEGACY) ? resolve(p, id, String.valueOf(d.getName())) : null;
   }
 
   static AudioDeviceInfo output(AudioManager a) {
@@ -83,13 +122,14 @@ final class Devices {
     String name = d.getProductName().toString().trim();
     String id = address(d.getAddress());
     if (id.isEmpty() && !LEGACY.equalsIgnoreCase(name)) return null;
-    if (LEGACY.equalsIgnoreCase(name)) id = LEGACY;
+    if (id.isEmpty()) id = LEGACY;
     Set<String> devices = list(p);
     devices.add(id);
     p.edit()
         .putStringSet("devices", devices)
         .putString("name." + id, name)
         .putString("selected", id)
+        .putBoolean("armed", false)
         .apply();
     return id;
   }
@@ -97,8 +137,10 @@ final class Devices {
   static void forget(SharedPreferences p, String id) {
     Set<String> devices = list(p);
     devices.remove(id);
-    SharedPreferences.Editor e = p.edit().putStringSet("devices", devices).remove("name." + id);
-    for (String key : new String[] {"level", "last", "time", "limit", "count"})
+    SharedPreferences.Editor e =
+        p.edit().putStringSet("devices", devices).remove("name." + id).putBoolean("armed", false);
+    for (String key :
+        new String[] {"level", "last", "time", "limit", "count", "paused", "pin", "pausePlay"})
       e.remove(key(id, key));
     if (id.equals(p.getString("selected", ""))) e.remove("selected");
     if (devices.isEmpty()) e.putBoolean("enabled", false);

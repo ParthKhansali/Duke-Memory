@@ -7,18 +7,25 @@ When a laptop drops off a multipoint headset, the phone can stay connected and t
 Android 13+ · Bluetooth Classic stereo (A2DP) · Apache 2.0
 
 <p>
-  <img src="docs/connected.png" width="245" alt="Simulated Bluetooth output restored to step 3 of 15 in dark mode">
-  <img src="docs/disconnected.png" width="245" alt="The current output is 4 of 15. The headset remembers 3 of 15.">
+  <img src="docs/connected.png" width="245" alt="Simulated Bluetooth output restored to step 4 of 15 in dark mode">
+  <img src="docs/disconnected.png" width="245" alt="The phone is at 5 of 15. The disconnected headset has a starting target of 1.">
+  <img src="docs/controls.png" width="245" alt="Device controls for the maximum, pinned level, autoplay and pausing a profile">
 </p>
 
-These captures use an Android emulator. The left screen uses a simulated headphone identity. The right screen shows the release app with the headphones disconnected.
+These are Android emulator captures. The dark screens use a simulated headphone identity. The light screen shows the release app with no headset connected.
 
-## Set up a device
+## Get started
 
-1. Pause playback and take off your headphones. Connect them and select them as Android's media output.
-2. Open **Devices** and choose **Add current Bluetooth output**. Allow Nearby devices to identify the output. Notifications let Android tell you when it blocks an automatic restart.
-3. Confirm the device and enable **Volume memory**. A new profile starts at 10% or lower, rounded down to a whole step. Wait two seconds, then use your volume buttons one step at a time.
-4. Optionally set a **Limit** for this device. The default is off. **Activity** shows the latest correction. To delete a profile, select it in Devices and tap **Forget**.
+1. Pause playback and take off your headphones for setup. Open Duke Memory and allow **Nearby devices**. The first identifiable Bluetooth Classic stereo output you use becomes your first profile. Connect it now or later.
+2. A new profile starts low, around 10% rounded down or one step on short scales. Duke leaves a quieter level alone. Wait two seconds, then use your volume buttons one step at a time. Duke learns those adjustments.
+3. For another device, select it as Android’s media output and tap **Add device**. Notifications are optional. Enable them for a connected shortcut and a reminder if Android blocks a restart.
+
+## Choose what to remember
+
+- **Quiet now** lowers an active saved output to the starting range. It also updates memory unless the target is pinned. You can add the shortcut from Settings to Quick Settings, or use the connected notification.
+- **Device controls** lets you pin a reconnect level, set a maximum, pause one device or forget it. The maximum rounds down to whole media steps. Move it to 100% to turn it off.
+- **Stop autoplay** is off by default. If music was idle at connection, Duke can send a single pause request for music detected in the first three seconds. A player may ignore it. It can also pause a song you start yourself.
+- **Activity** shows the last confirmed automatic correction and a manual refresh. **Settings** includes four record colors and reduced motion. Tap the record for a silent wink.
 
 Installing over an earlier Duke build preserves its ZEB-DUKE settings if the signing certificate matches. Use the release APK for upgrades. A locally built debug APK uses a different key.
 
@@ -28,13 +35,13 @@ Installing over an earlier Duke build preserves its ZEB-DUKE settings if the sig
 
 The big number is the current Android media step divided by the maximum, rounded to a percent. The smaller number is the stored target for the selected headset, subject to its optional limit. Your speaker and headphones can have different levels. Tap refresh to read the current level again. Some Samsung controls show finer increments than Android reports.
 
-On reconnect Duke lowers levels above the stored target for about 1.8 seconds. After that, an increase of at least two steps triggers a correction if it spans 15% of the range or ends at 86% or above. Large intentional slider changes can trigger it too. Duke leaves lower readings alone. Muting does not intentionally erase the previous level.
+On reconnect Duke lowers levels above the stored target for about 1.8 seconds. After that, an increase of at least two steps triggers a correction if it spans 15% of the range or ends at 86% or above. Large intentional slider changes can trigger it too. A pin keeps the reconnect target fixed while jump detection follows your latest accepted step. Duke leaves lower readings alone. Muting does not intentionally erase the previous level.
 
 ## Battery, compatibility and privacy
 
 - No repeating polling loop, network access, analytics, microphone, location access, wake locks or audio processing. While connected, a foreground service listens for volume, routing and playback changes. Short checks follow transitions. It exits after the last enrolled output disappears.
 - The app stores device identifiers, display names, preferences and the most recent correction per device locally. Android backup is disabled. See [privacy and permissions](docs/PRIVACY.md).
-- A single identifiable active A2DP output is required. LE Audio, simultaneous routes and firmware-only jumps are outside this release. Android may delay or suppress events. Reopen Duke if monitoring does not resume.
+- A single identifiable active A2DP output is required. LE Audio, simultaneous routes and firmware-only jumps are outside this release. Android may delay or suppress events. Reopen Duke and tap Retry monitor if monitoring does not resume.
 - Device-specific behavior and battery costs still need measurements on phones. [Test plan](docs/TESTING.md) · [Research and alternatives](docs/RESEARCH.md)
 
 ## Build
@@ -48,4 +55,4 @@ Use JDK 21, Bash, zip, Android SDK Platform 36 and Build Tools 36.0.0. Set ANDRO
 
 The second command runs tests, builds and signs a debug APK at `build/Duke-Memory.apk`. See [CONTEXT.md](CONTEXT.md) for the source map and release checklist. Contributions that improve device compatibility, event reliability and accessibility are welcome. Include a reproducible test and describe any background work added.
 
-Created by [Parth Khansali](https://www.parthkhansali.tech/). [Apache License 2.0](LICENSE). The visual direction takes inspiration from [Metiq](https://github.com/metiq-xyz/android-app). Duke uses its own Java views, vector icon and drawings.
+Created by [Parth Khansali](https://www.parthkhansali.tech/). [Apache License 2.0](LICENSE). The [design notes](DESIGN.md) cover the visual references and motion budget. Duke uses its own Java views, vector icon and drawings.

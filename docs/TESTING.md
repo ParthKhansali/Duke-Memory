@@ -1,5 +1,13 @@
 # Verification and remaining tests
 
+## 4.0 results
+
+- The JVM policy suite exercises 559,344 level, limit and reconnect combinations across six scales. Separate assertions cover quiet targets, pin versus current level, single-step changes and the expiry boundary for the autoplay window. The suite cannot validate Android event delivery.
+- On a muted Android 16 emulator the signed v4 upgrade preserved a ZEB-DUKE profile and an explicit off setting from v3. Turning monitoring on with only the built-in speaker left the speaker at 5/15 and no Watch service running. Fresh setup prompted for Nearby devices. Tested denial, retry, the disconnected screen, large text, light and dark modes, and changing the record color.
+- In a separate debug-only copy the emulator's speaker stood in for a single identifiable A2DP output. The first permission grant enrolled it and brought 5/15 down to 1. Gradual steps reached 4. With Duke in the background, a system slider change from 4 to 13 returned to 4. A 20% limit lowered 5 to 3. Pausing the only profile stopped the monitor. With 4 pinned, Quiet now took the media step to 1. A jump to 13 returned to 1 and left the pin at 4. Gradual increases still worked with a low pin.
+- The Quick Settings tile and connected notification each lowered 4 to 1 on that simulated output. The notification appeared when permission was granted during a session. Android can briefly bind the tile service independently of the volume monitor. No test route, media setter or emulator key is present in the release.
+- Physical A2DP, player-specific pause behavior, battery cost, actual reconnect timing, screen-off reliability and the Galaxy S23 slider still need device tests. Never treat the APK as hearing protection.
+
 ## 3.0 results
 
 - The JVM test checked 349,590 combinations across stream maxima of 7, 15, 25, 30, 100 and 150. It checks downward-only behavior, cap rounding, reconnects and single-step increases. These are inputs, not people or devices.
@@ -9,19 +17,22 @@
 
 ## Repeatable checks
 
-Run ./build.sh test. For a clean build use JDK 21, ANDROID_HOME, SDK Platform 36, Build Tools 36.0.0 and ./build.sh. Use an isolated emulator with audio disabled. Confirm the default speaker cannot be enrolled, fresh setup asks permission only on request, the activity updates after a media key, and the background service is absent without a supported device.
+Run ./build.sh test. For a clean build use JDK 21, ANDROID_HOME, SDK Platform 36, Build Tools 36.0.0 and ./build.sh. Use an isolated emulator with audio disabled. Confirm the default speaker cannot be enrolled, fresh setup requests Nearby devices once and denial leaves monitoring off, the activity updates after a media key, and the background service is absent without a supported device.
 
 On real hardware pause playback, remove the headphones and use low levels. Do not create a high-volume event to test. Record the phone model, OS, audio features and headset model without serial identifiers.
 
 | Scenario | Check |
 | --- | --- |
-| Pair, enroll, wait two seconds | First target at or below 10%. Gradual steps update memory |
+| Pair, enroll, wait two seconds | First target around 10% rounded down, minimum one step. Gradual steps update memory |
 | Disconnect and reconnect | Target survives, lower input stays quiet, speaker stays untouched |
 | Disconnect second host | If Android reports a jump, verify the last correction and level |
 | Mute then unmute | Previous memory survives temporary mute |
 | Alternate two devices | Different stored levels and ceilings, no correction on unselected outputs |
 | Restart and screen off | Check notification or blocked-start recovery |
 | Call, dual audio, LE-only or unknown device | No writes to ambiguous or unsupported routes |
+| Pinned level | Lower the current level. Confirm reconnect target stays pinned and gradual changes still work |
+| Optional pause | Check already playing, newly playing, deliberate playback, other devices, calls and expiry. No play command or repeated pause |
+| Quiet now | Test muted, low, paused, disconnected, call and route-switch cases. Check notification and tile as well as the home action |
 | Samsung slider | Compare media index/max to displayed percent. Check manual refresh and Sound Assistant settings |
 
 ## Power protocol
