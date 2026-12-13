@@ -1,0 +1,29 @@
+name: Device behavior
+description: Report missed jumps, wrong readings or power use
+title: "[Device] "
+body:
+  - type: markdown
+    attributes:
+      value: "Pause playback and take headphones off for tests. Never deliberately cause a loud burst. Omit device IDs, addresses and private logs."
+  - type: input
+    id: model
+    attributes:
+      label: Phone, Android version and Duke version
+    validations:
+      required: true
+  - type: input
+    id: headset
+    attributes:
+      label: Headphone model and second device, if any
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened and what did you expect?
+      description: Include reconnect or multipoint steps, foreground or background, memory switch and optional limit.
+    validations:
+      required: true
+  - type: textarea
+    id: readings
+    attributes:
+      label: Android media slider, current steps, saved steps and last correction
+      description: Did refresh change the number? Was the change audible only? Mention Sound Assistant or separate app sound if relevant.
