@@ -33,13 +33,22 @@ public class Home extends Activity {
   boolean dark, visible, reduced;
   AudioManager audio;
   SharedPreferences prefs;
+  boolean firstPermission;
   String profile = "", active;
   TextView percent, step, device, subDevice, status, cta, details, capLabel;
   LinearLayout mainAction, modeRow, capRow, header, hero;
   Switch toggle;
   Glyph actionIcon;
   RecordArt record;
+  MediaSlider slider;
+  TextView tag;
   Panels panels;
+  Stage stage;
+  ImageView badge;
+  Glyph routeIcon;
+  LinearLayout foot;
+  GradientDrawable sleeve, actionSurface;
+
   final Handler ui = new Handler(Looper.getMainLooper());
   final Runnable draw = this::render;
   final PathInterpolator ease = new PathInterpolator(.2f, 0, .18f, 1);
@@ -123,10 +132,15 @@ public class Home extends Activity {
               || action == MotionEvent.ACTION_UP
               || action == MotionEvent.ACTION_CANCEL) {
             boolean down = action == MotionEvent.ACTION_DOWN;
-            float s = down ? .964f : 1f;
+            float s = down ? .965f : 1f;
+            float tilt =
+                down && view.getWidth() > 0 ? (event.getX() / view.getWidth() - .5f) * 6 : 0;
+            view.setCameraDistance(dp(1700));
             view.animate()
                 .scaleX(s)
                 .scaleY(s)
+                .rotationY(tilt)
+                .setStartDelay(0)
                 .setDuration(down ? 80 : 155)
                 .setInterpolator(ease)
                 .start();
@@ -146,17 +160,23 @@ public class Home extends Activity {
   }
 
   Switch switchView(LinearLayout parent, String label) {
-    Switch sw = new Switch(this);
-    sw.setShowText(false);
-    sw.setContentDescription(label);
-    sw.setMinHeight(dp(48));
-    int[][] states = {{android.R.attr.state_checked}, {}};
-    sw.setThumbTintList(new ColorStateList(states, new int[] {accent, muted}));
-    sw.setTrackTintList(
-        new ColorStateList(
-            states, new int[] {dark ? 0xff746690 : 0xffbcaede, dark ? 0xff555159 : 0xffd1cdd4}));
-    parent.addView(sw, lp(WRAP_CONTENT, WRAP_CONTENT));
+    Switch sw = new MemorySwitch(this, label);
+    parent.addView(sw, lp(dp(54), dp(50)));
     return sw;
+  }
+
+  void applyColor(int a, int b) {
+    sleeve.setColor(a);
+    actionSurface.setColor(b);
+    record.colors(b);
+    toggle.invalidate();
+    if (panels.motionSwitch != null) panels.motionSwitch.invalidate();
+  }
+
+  void settleMotion() {
+    record.stop();
+    stage.finishMotion();
+    panels.finishMotion();
   }
 
   void colors() {
@@ -169,7 +189,7 @@ public class Home extends Activity {
     int i = Math.max(0, Math.min(THEMES.length - 1, prefs.getInt("style", 0)));
     tint = THEMES[i];
     contrast = MATCH[i];
-    accent = dark ? tint : 0xff51408c;
+    accent = dark ? tint : new int[] {0xff584291, 0xff8c431c, 0xff3e6518, 0xff205781}[i];
   }
 
   public void onCreate(Bundle b) {
@@ -179,60 +199,67 @@ public class Home extends Activity {
     setVolumeControlStream(STREAM_MUSIC);
     panels = new Panels(this);
     colors();
-    ScrollView sc = new ScrollView(this);
-    sc.setFillViewport(true);
-    sc.setBackgroundColor(bg);
-    sc.setOnApplyWindowInsetsListener(
-        (v, i) -> {
-          Insets x =
-              i.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-          int m = dp(Math.max(18, (getResources().getConfiguration().screenWidthDp - 490) / 2));
-          v.setPadding(x.left + m, x.top + dp(8), x.right + m, x.bottom + dp(14));
-          return i;
-        });
+    stage = new Stage(this);
+    ScrollView sc = stage.screen();
+    stage.addView(sc);
     LinearLayout page = group(null, false, 0);
     sc.addView(page);
     header = group(page, true, 0);
-    icon(header, HEAD, 27, ink);
+    badge = new ImageView(this);
+    badge.setImageResource(R.mipmap.duke);
+    header.addView(badge, lp(dp(43), dp(43)));
     gap(header, 9);
-    TextView logo = text(header, "Duke Memory", 22, ink, 740);
+    TextView logo = text(header, "Duke Memory", 24, ink, 780);
     flex(logo);
-    circle(header, GEAR, card, "Settings", panels::settings);
+    LinearLayout settingsButton = circle(header, GEAR, card, "Settings", panels::settings);
+    final View cog = settingsButton.getChildAt(0);
+    settingsButton.setOnClickListener(
+        v -> {
+          if (motion()) cog.animate().rotationBy(75).setDuration(330).setInterpolator(ease).start();
+          panels.settings();
+        });
     hero = group(page, false, 16);
-    hero.setBackground(round(tint, 32));
+    sleeve = round(tint, 32);
+    hero.setBackground(sleeve);
 
+    hero.setClipToOutline(true);
     record = new RecordArt(this);
-    record.colors(tint, contrast);
+    record.colors(contrast);
     int ht =
-        Math.max(222, Math.min(270, getResources().getConfiguration().screenWidthDp * 59 / 100));
+        Math.max(232, Math.min(290, getResources().getConfiguration().screenWidthDp * 63 / 100));
     record.setMinimumHeight(dp(ht));
     hero.addView(record, lp(MATCH_PARENT, WRAP_CONTENT));
     LinearLayout copy = group(null, false, 0);
-    copy.setPadding(dp(22), dp(23), dp(3), dp(59));
+    copy.setPadding(dp(22), dp(22), dp(3), dp(67));
     FrameLayout.LayoutParams box =
         new FrameLayout.LayoutParams(
             WRAP_CONTENT, WRAP_CONTENT, Gravity.START | Gravity.CENTER_VERTICAL);
     record.addView(copy, box);
     copy.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-    TextView tag = text(copy, "MEDIA LEVEL", 12, INK, 730);
+    tag = text(copy, "ANDROID MEDIA", 12, INK, 740);
     tag.setLetterSpacing(.08f);
     percent = text(copy, "0%", 60, INK, 760);
-    percent.setLetterSpacing(-.04f);
+    percent.setLetterSpacing(-.05f);
     int copyW = dp(Math.min(490, getResources().getConfiguration().screenWidthDp - 36) * 45 / 100);
     tag.setMaxWidth(copyW);
     percent.setSingleLine(true);
     percent.setAutoSizeTextTypeUniformWithConfiguration(
-        22, 66, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
-    percent.setLayoutParams(lp(copyW, dp(80)));
+        20, 74, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
+    percent.setLayoutParams(lp(copyW, dp(86)));
     step = text(copy, "", 14, INK, 520);
     step.setMaxWidth(copyW);
-    LinearLayout output = group(page, true, 20);
+    slider = new MediaSlider(this);
+    FrameLayout.LayoutParams touch =
+        new FrameLayout.LayoutParams(MATCH_PARENT, dp(56), Gravity.BOTTOM);
+    touch.bottomMargin = dp(8);
+    record.addView(slider, touch);
+    LinearLayout output = group(page, true, 22);
     output.setMinimumHeight(dp(59));
     LinearLayout med = group(null, true, 0);
     med.setGravity(Gravity.CENTER);
-    med.setBackground(round(sub, 19));
+    med.setBackground(round(card, 26));
     output.addView(med, lp(dp(50), dp(50)));
-    icon(med, HEAD, 25, ink);
+    routeIcon = icon(med, HEAD, 26, ink);
     gap(output, 13);
     LinearLayout names = group(output, false, 0);
     flex(names);
@@ -250,10 +277,12 @@ public class Home extends Activity {
     mainAction.setMinimumHeight(dp(56));
     pad(mainAction, 10, 9);
     actionIcon = icon(mainAction, QUIET, 23, INK);
-    gap(mainAction, 8);
+    actionIcon.setPadding(0, 0, dp(7), 0);
+    actionIcon.setLayoutParams(lp(dp(31), dp(24)));
     cta = text(mainAction, "Quiet now", 16, INK, 675);
     cta.setGravity(Gravity.CENTER);
     click(mainAction, contrast, 30, this::primary);
+    actionSurface = (GradientDrawable) ((RippleDrawable) mainAction.getBackground()).getDrawable(0);
     gap(actions, 9);
     circle(actions, BT, card, "Bluetooth settings", this::bluetooth);
     gap(actions, 9);
@@ -266,7 +295,7 @@ public class Home extends Activity {
     LinearLayout labels = group(modeRow, false, 0);
     flex(labels);
     labels.setPadding(0, dp(6), dp(10), dp(6));
-    text(labels, "Volume memory", 17, ink, 640);
+    text(labels, "Volume memory", 18, ink, 670);
     details = text(labels, "", 14, muted, 430);
     details.setPadding(0, dp(4), 0, 0);
     toggle = switchView(modeRow, "Volume memory");
@@ -280,7 +309,7 @@ public class Home extends Activity {
     panel.addView(divider, lp(MATCH_PARENT, dp(1)));
     capRow = group(panel, true, 0);
     capRow.setMinimumHeight(dp(62));
-    icon(capRow, TUNE, 21, ink);
+    icon(capRow, TUNE, 22, ink);
     gap(capRow, 11);
     TextView rules = text(capRow, "Device controls", 16, ink, 570);
     flex(rules);
@@ -296,10 +325,11 @@ public class Home extends Activity {
           if (profile.isEmpty()) panels.devices();
           else panels.controls(profile);
         });
-    LinearLayout foot = group(page, true, 13);
+    foot = group(page, true, 13);
     foot.setMinimumHeight(dp(50));
     foot.setGravity(Gravity.CENTER);
-    status = text(foot, "", 13, muted, 520);
+    icon(foot, CLOCK, 17, muted);
+    status = text(foot, "", 13, muted, 530);
     status.setGravity(Gravity.CENTER);
     pad(status, 6, 7);
     click(
@@ -310,18 +340,34 @@ public class Home extends Activity {
           if (noticesMissing()) notices();
           else panels.activity();
         });
-    setContentView(sc);
+    boolean fresh =
+        !prefs.contains("enabled")
+            && !prefs.contains("level")
+            && !prefs.contains("asked")
+            && b == null;
+    if (b == null && !fresh)
+      getSplashScreen().setOnExitAnimationListener(v -> stage.launch(v, badge));
+    setContentView(stage);
+    if (b == null && !fresh)
+      page.post(
+          () -> {
+            if (visible && stage.isHome()) stage.rise(page, true);
+          });
     render();
-    if (!prefs.contains("enabled")
-        && !prefs.contains("level")
-        && !prefs.contains("asked")
-        && b == null) {
+    if (b != null) panels.restore(b);
+    if (fresh) {
+      firstPermission = true;
       prefs.edit().putBoolean("asked", true).apply();
       sc.post(
           () -> {
             if (!isFinishing() && !isDestroyed()) requestFirst();
           });
     }
+  }
+
+  protected void onSaveInstanceState(Bundle out) {
+    super.onSaveInstanceState(out);
+    panels.save(out);
   }
 
   boolean noticesMissing() {
@@ -365,7 +411,8 @@ public class Home extends Activity {
   void budget() {
     reduced =
         prefs.getBoolean("still", false) || getSystemService(PowerManager.class).isPowerSaveMode();
-    if (reduced) record.stop();
+    if (reduced) settleMotion();
+    refresh();
   }
 
   public void onResume() {
@@ -384,7 +431,8 @@ public class Home extends Activity {
 
   public void onPause() {
     visible = false;
-    record.stop();
+    slider.cancel();
+    settleMotion();
     Watch.observer = null;
     audio.unregisterAudioDeviceCallback(changes);
     unregisterReceiver(volume);
@@ -394,13 +442,17 @@ public class Home extends Activity {
   }
 
   public void onDestroy() {
-    panels.close();
+    stage.destroy();
     super.onDestroy();
   }
 
   public void onWindowFocusChanged(boolean focus) {
     super.onWindowFocusChanged(focus);
     if (focus) refresh();
+    else if (record != null) {
+      slider.cancel();
+      record.stop();
+    }
   }
 
   String name(String id) {
@@ -428,18 +480,44 @@ public class Home extends Activity {
     return a != null && a.getType() == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP;
   }
 
+  void reading(int v, int max, boolean preview) {
+    String reading = max > 0 ? Math.round(v * 100f / max) + "%" : "?";
+    if (!TextUtils.equals(percent.getText(), reading)) {
+      android.text.SpannableString display = new android.text.SpannableString(reading);
+      if (max > 0)
+        display.setSpan(
+            new android.text.style.RelativeSizeSpan(.64f),
+            reading.length() - 1,
+            reading.length(),
+            0);
+      percent.setText(display);
+    }
+    set(tag, preview ? "RELEASE TO SET" : "ANDROID MEDIA");
+    set(
+        step,
+        (!preview && audio.isStreamMute(STREAM_MUSIC) ? "Muted · " : "")
+            + v
+            + " of "
+            + max
+            + " steps");
+  }
+
   void render() {
     boolean on = Watch.enabled(this), armed = on && prefs.getBoolean("armed", false);
     active = Devices.current(this);
     profile = active == null ? Devices.focus(prefs) : active;
+    AudioDeviceInfo displayedOutput = output();
     boolean known = !profile.isEmpty(),
         paused = Devices.paused(prefs, active),
-        bt = bluetoothOutput();
+        bt =
+            displayedOutput != null
+                && displayedOutput.getType() == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP;
     boolean pin = prefs.getBoolean(key("pin"), false);
     int max = audio.getStreamMaxVolume(STREAM_MUSIC), v = audio.getStreamVolume(STREAM_MUSIC);
     int saved = Watch.target(prefs, profile, max), cap = prefs.getInt(key("limit"), 100);
-    set(percent, max > 0 ? Math.round(v * 100f / max) + "%" : "?");
-    set(step, (audio.isStreamMute(STREAM_MUSIC) ? "Muted · " : "") + v + " of " + max + " steps");
+    routeIcon.type(active != null ? HEAD : bt || !known ? BT : SPEAKER);
+    slider.sync(v, max, displayedOutput);
+    if (!slider.previewing()) reading(v, max, false);
     record.display(v, max);
     panels.refreshTarget(max);
     set(
@@ -474,13 +552,19 @@ public class Home extends Activity {
                 : active != null
                     ? Watch.live == null ? "Retry monitor" : "Quiet now"
                     : bt ? "Add device" : armed ? "Connect audio" : "My devices";
+    if (!TextUtils.equals(cta.getText(), button) && motion() && stage.isHome()) {
+      cta.setAlpha(.35f);
+      cta.setTranslationY(dp(4));
+      cta.animate().alpha(1).translationY(0).setDuration(180).start();
+    }
     set(cta, button);
+    record.setClickable(motion());
     record.setContentDescription(
         "Media level "
             + percent.getText()
             + ", "
             + step.getText()
-            + ". Tap to animate the record.");
+            + (motion() ? ". Tap to spin the record." : ""));
     actionIcon.setVisibility(button.equals("Quiet now") ? View.VISIBLE : View.GONE);
     toggle.setChecked(on);
     String state = Watch.state;
@@ -499,7 +583,7 @@ public class Home extends Activity {
                                 ? state
                                 : pin
                                     ? "Pinned for reconnects. Quieter levels stay quiet."
-                                    : "Use the volume keys one step at a time.";
+                                    : "Drag the waveform to set your level.";
     set(details, summary);
     set(capLabel, known ? cap < 100 ? "Max " + cap + "%" : pin ? "Pinned" : "No limit" : "Set up");
     set(
@@ -640,6 +724,14 @@ public class Home extends Activity {
 
   public void onRequestPermissionsResult(int code, String[] p, int[] results) {
     super.onRequestPermissionsResult(code, p, results);
+    if (firstPermission) {
+      firstPermission = false;
+      stage.post(
+          () -> {
+            if (stage.isHome())
+              stage.rise((ViewGroup) ((ScrollView) stage.top()).getChildAt(0), true);
+          });
+    }
     if (code == 3) {
       if (Watch.live != null) Watch.live.refreshNotice();
       render();

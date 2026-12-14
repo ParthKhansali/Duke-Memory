@@ -1,6 +1,14 @@
 package local.duke.memory;
 
 final class Rule {
+  static int manual(int requested, int max, int cap) {
+    return Math.max(0, Math.min(requested, (int) ((long) max * cap / 100)));
+  }
+
+  static boolean permitRaise(int original, int requested, boolean muted, boolean deliberate) {
+    return requested <= original || deliberate || (!muted && requested == original + 1);
+  }
+
   static boolean fresh(long then, long now, long duration) {
     return then > 0 && now >= then && now - then < duration;
   }

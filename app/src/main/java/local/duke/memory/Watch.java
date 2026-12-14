@@ -419,6 +419,25 @@ public class Watch extends Service {
   int pending = -1, from, attempts;
   long lastWrite = -10000;
 
+  // User control only. An exact slider write is the new session reference, even
+  // with a pinned reconnect level. A later system event still follows Rule.goal.
+  void manualLevel(String id, int output, int max, int step) {
+    if (live != this
+        || stopping
+        || !enabled(this)
+        || route != output
+        || !id.equals(profile)
+        || Devices.paused(p, id)
+        || !controllable(audio)
+        || audio.getStreamVolume(STREAM_MUSIC) != step) return;
+    accepted = step;
+    range = max;
+    pending = -1;
+    attempts = 0;
+    until = 0;
+    soon();
+  }
+
   void check() {
     if (stopping || live != this) return;
     if (!enabled(this)) {

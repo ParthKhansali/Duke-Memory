@@ -7,16 +7,46 @@ import android.widget.FrameLayout;
 
 /** Original record sleeve illustration. All geometry is drawn at the current density. */
 final class RecordArt extends FrameLayout {
-  static final int INK = 0xff242129, CREAM = 0xfffff7e4;
+  static final int INK = 0xff252032, CREAM = 0xfffff7e4;
   final Home home;
   final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
   final Path path = new Path();
   final RectF box = new RectF();
   final PathInterpolator ease = new PathInterpolator(.18f, .84f, .25f, 1f);
-  ValueAnimator beat, progress;
+  ValueAnimator beat, progress, spin;
+  float platter, label, preview = -1;
+  Shader pane;
+
+  protected void onSizeChanged(int w, int h, int oldW, int oldH) {
+    super.onSizeChanged(w, h, oldW, oldH);
+    pane = new LinearGradient(0, h * .72f, w, h, 0x85ffffff, 0x3cffffff, Shader.TileMode.CLAMP);
+  }
+
+  // One finite coast. A quick second tap continues the platter from its actual angle.
+  void turn(boolean full) {
+    if (!home.motion() || !home.stage.isHome()) return;
+    if (spin != null && spin.isRunning()) {
+      if (!full) return;
+      spin.cancel();
+    }
+    float start = platter % 360, face = label % 360;
+    float distance = full ? 720 : 125;
+    spin = ValueAnimator.ofFloat(0, 1);
+    spin.setDuration(full ? 1550 : 700);
+    spin.setInterpolator(new PathInterpolator(.18f, .42f, .17f, 1));
+    spin.addUpdateListener(
+        a -> {
+          float f = (float) a.getAnimatedValue();
+          platter = start + distance * f;
+          label = full ? face + (360 - face) * f : 0;
+          invalidate();
+        });
+    spin.start();
+  }
+
   float phase = 1, value = -1, target = -1;
   boolean wink;
-  int color, secondary;
+  int secondary;
 
   RecordArt(Home h) {
     super(h);
@@ -26,8 +56,7 @@ final class RecordArt extends FrameLayout {
     setOnClickListener(v -> nod(true));
   }
 
-  void colors(int main, int other) {
-    color = main;
+  void colors(int other) {
     secondary = other;
     invalidate();
   }
@@ -37,7 +66,7 @@ final class RecordArt extends FrameLayout {
     if (target == next) return;
     target = next;
     if (progress != null) progress.cancel();
-    if (value < 0 || !home.motion()) {
+    if (value < 0 || !home.motion() || !home.stage.isHome()) {
       value = next;
       invalidate();
       return;
@@ -55,7 +84,8 @@ final class RecordArt extends FrameLayout {
   }
 
   void nod(boolean manual) {
-    if (!home.motion()) return;
+    if (!home.motion() || !home.stage.isHome()) return;
+    turn(manual);
     if (beat != null) beat.cancel();
     wink = manual;
     beat = ValueAnimator.ofFloat(0, 1);
@@ -72,6 +102,8 @@ final class RecordArt extends FrameLayout {
   void stop() {
     if (beat != null) beat.cancel();
     if (progress != null) progress.cancel();
+    if (spin != null) spin.cancel();
+    label = 0;
     phase = 1;
     value = target;
     invalidate();
@@ -115,31 +147,56 @@ final class RecordArt extends FrameLayout {
     c.drawPath(path, paint);
   }
 
+  // Short accents only while the character is responding to a tap.
+  void note(Canvas c, float x, float y, float size, int ink) {
+    c.save();
+    c.translate(x, y);
+    c.scale(size, size);
+    c.rotate(12);
+    line(ink, 2.8f);
+    c.drawLine(0, 3, 0, -8, paint);
+    c.drawLine(0, -8, 5, -6, paint);
+    fill(ink);
+    box.set(-7, 1, 1, 7);
+    c.drawOval(box, paint);
+    c.restore();
+  }
+
   protected void onDraw(Canvas c) {
     float w = getWidth(), h = getHeight(), d = getResources().getDisplayMetrics().density;
     float e = (float) Math.sin(Math.PI * phase);
-    float scale = Math.min(w * .46f, h - 61 * d) / 170;
+    // Oversized offset rings wrap the record and clip at the sleeve.
+    float scale = Math.min(w * .472f, h - 65 * d) / 170;
+    float discX = w * .75f, discY = (h - 46 * d) * .5f;
+    line(0x35ffffff, 1.2f * d);
+    for (int i = 0; i < 4; i++) c.drawCircle(discX, discY, scale * (89 + i * 6 + e * 2), paint);
     if (scale <= 0) return;
     c.save();
-    c.translate(w * .747f, (h - 41 * d) * .5f);
+    c.translate(discX, discY);
     c.scale(scale, scale);
     c.rotate(-11);
     fill(INK);
     c.drawCircle(0, 0, 78, paint);
     c.save();
-    c.rotate((wink ? 48 : 14) * e);
+    c.rotate(platter);
     for (int i = 0; i < 6; i++) {
       float r = 55 + i * 3.6f;
       line(0xff413e49, 1.1f);
       c.drawCircle(0, 0, r, paint);
-      line(0xff696575, 1.2f);
+      line(0xff938ca6, 1.4f);
       arc(c, 0, 0, r, r, 199, 26);
       arc(c, 0, 0, r, r, 19, 26);
     }
+    line(0xbafff7e4, 2.2f);
+    arc(c, 0, 0, 74, 74, 270, 14);
+    arc(c, 0, 0, 59, 59, 48, 11);
+    fill(secondary);
+    c.drawCircle(0, -66, 2.6f, paint);
     c.restore();
     fill(secondary);
-    c.drawCircle(0, 0, 51, paint);
+    c.drawCircle(0, 0, 52, paint);
     c.save();
+    c.rotate(label);
     c.translate(0, -5 * e);
     c.rotate((float) Math.sin(phase * 2 * Math.PI) * e * 12);
     // Cat ears and soft cheeks.
@@ -159,13 +216,22 @@ final class RecordArt extends FrameLayout {
     c.drawOval(box, paint);
     line(INK, 7);
     arc(c, 0, 0, 39, 40, 168, 204);
-    line(CREAM, 3.5f);
+    line(0xffffe69a, 3.5f);
     arc(c, 0, 0, 39, 40, 168, 204);
     for (int side = -1; side <= 1; side += 2) {
       c.save();
       c.scale(side, 1);
       pill(c, 30, -7, 17, 29, 8, INK);
-      pill(c, 33, -4, 11, 23, 5.5f, CREAM);
+      pill(c, 33, -4, 11, 23, 5.5f, 0xffffc156);
+      pill(c, 33, -4, 8, 23, 4f, 0xffffe795);
+      pill(c, 35, -1, 3, 9, 2f, CREAM);
+      fill(0xfffe97a1);
+      path.rewind();
+      path.moveTo(19, -21);
+      path.lineTo(26, -27);
+      path.lineTo(27, -18);
+      path.close();
+      c.drawPath(path, paint);
       if (wink && side == 1 && phase > .13 && phase < .63) {
         line(CREAM, 3);
         arc(c, 13, 4, 5, 4, 195, 148);
@@ -176,7 +242,7 @@ final class RecordArt extends FrameLayout {
       }
       line(CREAM, 2.2f);
       arc(c, 3.5f, 10, 3.5f, 4, 0, 180);
-      line(0xffff9686, 3);
+      line(0xffff919f, 3);
       c.drawLine(18, 10, 21, 10, paint);
       c.restore();
     }
@@ -185,14 +251,38 @@ final class RecordArt extends FrameLayout {
     star(c, 57, 52, 10 + e * 3, CREAM);
     star(c, 73, -42, 7 + e * 3, INK);
     star(c, -78, 39, 6 + e * 3, INK);
+    if (wink && e > .01f) {
+      note(c, -76 + phase * 12, -24 - 52 * phase, e, INK);
+      note(c, 55 + phase * 8, -36 - 41 * phase, e * .85f, CREAM);
+    }
     c.restore();
     // The meter is an index, not an audio waveform.
-    float left = 23 * d, step = (w - 2 * left) / 47f, mid = h - 30 * d;
-    for (int i = 0; i < 48; i++) {
-      boolean lit = i < Math.round(Math.max(0, value) * 48);
-      float x = left + i * step, r = d * ((i % 4 == 0) ? 9 : 5);
-      line(lit ? INK : 0x4b242129, Math.min(step * .56f, 3.7f * d));
-      c.drawLine(x, mid - r, x, mid + r, paint);
+    float left = 29 * d, step = (w - 2 * left) / 47f, mid = h - 36 * d;
+    fill(0xffffffff);
+    paint.setShader(pane);
+    c.drawRoundRect(d * 12, mid - 23 * d, w - 12 * d, mid + 23 * d, 24 * d, 24 * d, paint);
+    paint.setShader(null);
+    line(0x99ffffff, d * .85f);
+    c.drawRoundRect(d * 12, mid - 23 * d, w - 12 * d, mid + 23 * d, 24 * d, 24 * d, paint);
+    float progress = preview >= 0 ? preview : Math.max(0, value);
+    float cursor = left + (w - left * 2) * progress;
+    if (home.slider != null && home.slider.hasFocus()) {
+      line(INK, 1.6f * d);
+      c.drawRoundRect(d * 12, mid - 23 * d, w - 12 * d, mid + 23 * d, 24 * d, 24 * d, paint);
     }
+    for (int i = 0; i < 48; i++) {
+      boolean lit = i < Math.round(progress * 48);
+      float a = i / 47f;
+      float pulse = e * (float) Math.cos(13 * a - phase * 6);
+      float x = left + i * step,
+          r = d * (float) (5.5 + Math.abs(Math.sin(13 * a) * Math.cos(24 * a)) * 9 + 3 * pulse);
+      line(lit ? INK : 0x4b242129, Math.min(step * .56f, 3.7f * d));
+      if (Math.abs(x - cursor) > d * 7) c.drawLine(x, mid - r, x, mid + r, paint);
+    }
+    float half = (preview < 0 ? 6 : 8) * d, ht = (preview < 0 ? 17 : 20) * d;
+    pill(
+        c, cursor - half - d, mid - ht - d, 2 * half + 2 * d, 2 * ht + 2 * d, half + d, 0xbaffffff);
+    pill(c, cursor - half, mid - ht, 2 * half, 2 * ht, half, INK);
+    pill(c, cursor - 1.3f * d, mid - 6 * d, 2.6f * d, 12 * d, d, CREAM);
   }
 }

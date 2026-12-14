@@ -5,6 +5,11 @@ public final class Test {
     int checks = 0;
     for (int m : new int[] {7, 15, 25, 30, 100, 150}) {
       for (int cap = 0; cap <= 100; cap++) {
+        for (int request = -1; request <= m + 1; request++) {
+          int chosen = Rule.manual(request, m, cap);
+          assert chosen >= 0 && chosen <= m && chosen * 100 <= m * cap;
+          if (request >= 0 && request * 100 <= m * cap) assert chosen == request;
+        }
         int q = Rule.quiet(m, cap);
         assert q >= 0 && q <= Math.max(1, m / 10) && q * 100 <= cap * m;
       }
@@ -24,6 +29,13 @@ public final class Test {
           }
         }
     }
+    assert !Rule.permitRaise(4, 13, false, false);
+    assert Rule.permitRaise(4, 13, false, true);
+    assert Rule.permitRaise(4, 5, false, false);
+    assert Rule.permitRaise(4, 1, false, false);
+    assert !Rule.permitRaise(0, 1, true, false);
+    assert Rule.permitRaise(0, 1, true, true);
+    assert Rule.manual(13, 15, 24) == 3;
     assert Rule.goal(5, 13, 15, false, 100) == 5;
     assert Rule.goal(5, 6, 15, false, 100) == 6;
     assert Rule.goal(5, 6, 15, true, 100) == 5;

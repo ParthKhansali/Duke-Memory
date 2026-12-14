@@ -10,16 +10,20 @@ The original ZEB-DUKE headphones paired simultaneously with a Mac and a phone. D
 
 - v4 adds one-time setup after Nearby devices consent, per-profile pin and pause, optional autoplay pause, Quiet now, an adjustable maximum and a new native record sleeve with finite motion. See [PRODUCT.md](PRODUCT.md), [DESIGN.md](DESIGN.md) and [the research](docs/RESEARCH.md) for the priorities and omissions. A saved off state must survive upgrades.
 
+- v5 adds an original adaptive cat icon and monochrome layer, a splash-to-header transition, a full-page navigation stack, an interactive record and waveform, live color previews, and an illustrated ceiling editor. See [the manual control decision](docs/adr/0002-manual-volume.md). No additional Android permissions.
+
 ## Source map
 
 The source root is app/src/main/java/local/duke/memory. AndroidManifest.xml is under app/src/main. API 33 minimum, compile and target 36. Bash and Android SDK tools build this repository directly. No Gradle sync is needed.
 
 - Home.java builds the interface. A visible activity listens for Android changes even with monitoring disabled. Manual refresh reads the stream. UI subscriptions end on pause. The selected profile is used for editing when no enrolled output is active.
-- Panels.java owns bottom sheets, device controls and notification settings. Glyph.java and RecordArt.java draw the icons and animated record. QuietTile.java is an optional active Quick Settings tile. It runs only on Android tile events and explicit refresh requests. Never publish a tile carrying a Bluetooth name or address.
+- Stage.java owns the screen stack, splash exit, page transitions and Android 14+ interactive Back. On Android 13 an invoked callback pops one page. Root Back belongs to the system. Panels.java owns full-page device controls and settings, and saves non-destructive page paths, scroll and the limit draft on recreation. Palette.java previews colors. Jacket.java draws small status sleeves. MemorySwitch.java keeps the platform switch semantics.
+- MediaSlider.java is an accessible seek bar above the illustrated meter. During a drag, its preview is intentionally distinct from Android's confirmed index. Release commits one media adjustment. Watch.manualLevel accepts only exact readback on the same active route for a new session baseline. A failed manual change never opens a period of disabled corrections.
+- Glyph.java and RecordArt.java draw the icons and animated record. QuietTile.java is an optional active Quick Settings tile. It runs only on Android tile events and explicit refresh requests. Never publish a tile carrying a Bluetooth name or address.
 - Devices.java maps one active media route to a profile. Standard A2DP device addresses identify most devices. The legacy ZEB-DUKE name retains v1/v2 keys and a Bluetooth name fallback. Prefer a real address on new enrollments. Identically named Dukes can still share a legacy profile when the address is hidden or an old name-only profile exists. Other devices require Android to expose an address. No scan. No simultaneous output correction.
 - Boot.java handles A2DP transitions, boot and app upgrades. Watch.java runs a connected-device foreground service, observes changes, reads the current route, rechecks it before writing and verifies the reduction. Android can deny background startup. A one-off check and notification are fallback paths. The service has short finite transition checks, a six-second initial wait for routing and a retry guard. No repeating timer. Only a real connection broadcast can start the optional three-second playback check. Never send a play or play/pause toggle. A pinned level is a reconnect upper bound. Watch.accepted is the actual live reference for the next spike and resets on route change. Keep the two distinct.
 - Quiet now and the blocked-start fallback share Watch.reduce. Each revalidates output, normal audio mode, mute, paused status and current level before a write. The notification action is bound to its original route. The system tile acts on the currently active enrolled route.
-- Rule.java is pure Java. Rule.goal selects the lower of the spike policy and an optional ceiling rounded down to whole steps. Muting should not overwrite the previous non-muted level. Avoid weakening the downward-only invariant. Test.java covers the policy, not OS callbacks.
+- Rule.java is pure Java. Rule.goal selects the lower of the spike policy and an optional ceiling rounded down to whole steps. Muting should not overwrite the previous non-muted level. Preserve the downward-only invariant in all automatic operations. Rule.manual and Rule.permitRaise have separate tests for explicit input. Test.java covers the policy, not OS callbacks.
 
 ## Data and deployment
 
@@ -29,7 +33,7 @@ The public repo is ParthKhansali/Duke-Memory. The canonical project page is http
 
 ## Releases
 
-Increment versionCode and versionName in AndroidManifest.xml and update the version in Panels.java. Run tests from a clean checkout. Debug signing stays local. For authorized releases set DUKE_KEYSTORE and DUKE_PASS_FILE to paths outside the checkout. Run ./build.sh, verify apksigner output against the previous release and compute SHA-256. Keep the tag, manifest and published APK aligned. CI builds with a throwaway debug key. Never use that binary as a release.
+Increment versionCode and versionName in AndroidManifest.xml and update the version in Panels.java and the separate website src/data/duke.ts. Run tests from a clean checkout. Debug signing stays local. For authorized releases set DUKE_KEYSTORE and DUKE_PASS_FILE to paths outside the checkout. Run ./build.sh, verify apksigner output against the previous release and compute SHA-256. Keep the tag, manifest and published APK aligned. CI builds with a throwaway debug key. Never use that binary as a release.
 
 ## Next priorities
 

@@ -1,4 +1,4 @@
-# Duke Memory
+# <img src="docs/icon.png" width="58" alt=""> Duke Memory
 
 When a laptop drops off a multipoint headset, the phone can stay connected and the volume can jump. Duke Memory watches Android's media level, remembers gradual adjustments for each enrolled Bluetooth device and turns a sudden increase back down.
 
@@ -8,8 +8,8 @@ Android 13+ · Bluetooth Classic stereo (A2DP) · Apache 2.0
 
 <p>
   <img src="docs/connected.png" width="245" alt="Simulated Bluetooth output restored to step 4 of 15 in dark mode">
-  <img src="docs/disconnected.png" width="245" alt="The phone is at 5 of 15. The disconnected headset has a starting target of 1.">
-  <img src="docs/controls.png" width="245" alt="Device controls for the maximum, pinned level, autoplay and pausing a profile">
+  <img src="docs/disconnected.png" width="245" alt="Phone media in light mode with the headphones disconnected.">
+  <img src="docs/settings.png" width="245" alt="Sky record color, motion preferences, devices and Quick Settings">
 </p>
 
 These are Android emulator captures. The dark screens use a simulated headphone identity. The light screen shows the release app with no headset connected.
@@ -20,12 +20,18 @@ These are Android emulator captures. The dark screens use a simulated headphone 
 2. A new profile starts low, around 10% rounded down or one step on short scales. Duke leaves a quieter level alone. Wait two seconds, then use your volume buttons one step at a time. Duke learns those adjustments.
 3. For another device, select it as Android’s media output and tap **Add device**. Notifications are optional. Enable them for a connected shortcut and a reminder if Android blocks a restart.
 
+## Set the level
+
+Drag the handle on the waveform. The number previews the Android media step. Release once to set it, or cancel to leave the volume alone. You can tap to lower the level or raise it one step. To make a larger increase or come out of mute, drag from the handle. Moving the waveform can change the **phone speaker** when that is the current output. Check the output before adjusting it.
+
+Duke checks for one supported local media route and normal audio mode before writing. An enabled, unpaused device maximum also applies to the slider. A pin keeps the reconnect level even if you adjust the current session. Only a deliberate slider action can ask Duke to raise media volume. All automatic corrections remain downward only.
+
 ## Choose what to remember
 
 - **Quiet now** lowers an active saved output to the starting range. It also updates memory unless the target is pinned. You can add the shortcut from Settings to Quick Settings, or use the connected notification.
 - **Device controls** lets you pin a reconnect level, set a maximum, pause one device or forget it. The maximum rounds down to whole media steps. Move it to 100% to turn it off.
 - **Stop autoplay** is off by default. If music was idle at connection, Duke can send a single pause request for music detected in the first three seconds. A player may ignore it. It can also pause a song you start yourself.
-- **Activity** shows the last confirmed automatic correction and a manual refresh. **Settings** includes four record colors and reduced motion. Tap the record for a silent wink.
+- **Activity** shows the last confirmed automatic correction and a manual refresh. **Settings** includes four record colors and reduced motion. Tap the record for a silent spin. A back swipe on supported Android versions previews the previous page. Cancel to keep editing.
 
 Installing over an earlier Duke build preserves its ZEB-DUKE settings if the signing certificate matches. Use the release APK for upgrades. A locally built debug APK uses a different key.
 
@@ -35,13 +41,13 @@ Installing over an earlier Duke build preserves its ZEB-DUKE settings if the sig
 
 The big number is the current Android media step divided by the maximum, rounded to a percent. The smaller number is the stored target for the selected headset, subject to its optional limit. Your speaker and headphones can have different levels. Tap refresh to read the current level again. Some Samsung controls show finer increments than Android reports.
 
-On reconnect Duke lowers levels above the stored target for about 1.8 seconds. After that, an increase of at least two steps triggers a correction if it spans 15% of the range or ends at 86% or above. Large intentional slider changes can trigger it too. A pin keeps the reconnect target fixed while jump detection follows your latest accepted step. Duke leaves lower readings alone. Muting does not intentionally erase the previous level.
+On reconnect Duke lowers levels above the stored target for about 1.8 seconds. After that, an increase of at least two steps triggers a correction if it spans 15% of the range or ends at 86% or above. Large changes in other apps or the system volume panel can trigger it too. Duke recognizes its own slider change only when Android confirms the selected step on the same route. A pin keeps the reconnect target fixed while jump detection follows your latest accepted step. Duke leaves lower readings alone. Muting does not intentionally erase the previous level.
 
 ## Battery, compatibility and privacy
 
 - No repeating polling loop, network access, analytics, microphone, location access, wake locks or audio processing. While connected, a foreground service listens for volume, routing and playback changes. Short checks follow transitions. It exits after the last enrolled output disappears.
 - The app stores device identifiers, display names, preferences and the most recent correction per device locally. Android backup is disabled. See [privacy and permissions](docs/PRIVACY.md).
-- A single identifiable active A2DP output is required. LE Audio, simultaneous routes and firmware-only jumps are outside this release. Android may delay or suppress events. Reopen Duke and tap Retry monitor if monitoring does not resume.
+- Automatic memory requires a single identifiable active A2DP output. LE Audio, simultaneous routes and firmware-only jumps are outside this release. Android may delay or suppress events. Reopen Duke and tap Retry monitor if monitoring does not resume.
 - Device-specific behavior and battery costs still need measurements on phones. [Test plan](docs/TESTING.md) · [Research and alternatives](docs/RESEARCH.md)
 
 ## Build

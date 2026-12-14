@@ -1,9 +1,15 @@
 # A pocket record player
 
-The album sleeve carries the current level and a friendly headphone character. One short nod and an easing step meter acknowledge a changed volume. Tapping the record elicits a wink without playing sound or changing volume. The actual number updates immediately. Use short press feedback on large touch targets, contextual sheets, a limited pastel palette, and high-contrast type. Avoid idle loops, audio capture, haptics on incoming events, large live shadows and bitmap processing. Stop animations outside the screen and honor reduced motion and battery saver. One action should be obvious even when no device is connected. Keep memory, live output and cap distinguishable.
+Duke wears yellow headphones on the launcher, the record label and the settings preview. The adaptive icon includes a separate monochrome silhouette. The waveform is a translucent control over the colored sleeve. Its handle shows a media step. Neither the artwork nor the animation samples audio.
 
-## References and constraints
+## Interaction
 
-[Metiq](https://github.com/metiq-xyz/android-app), [Mochy](https://mochy.app/) and [BitChord](https://github.com/kushagrasinghx/BitChord/releases) were visual references for friendly, music-oriented controls. All illustration geometry and icons in Duke are original Android drawings. No player, artwork downloader or audio visualizer runs behind this screen.
+The launcher mark lands in the header while the main controls rise in sequence. A volume change nudges the grooves. Tapping the disc spins the vinyl twice while the label turns once and settles upright. A drag on the waveform previews the step and commits only when released. The ceiling dial moves with the slider without applying the limit until Save.
 
-The record responds for 395 ms on a level change and 660 ms on a tap. The meter interpolates for 190 ms. Sheets enter over 205 ms. Battery Saver, Android’s disabled animator setting and Reduce motion suppress custom motion. Use compact and large text checks in both themes before shipping changes. Retain visible whole steps for people comparing different system sliders.
+Settings keeps the selected color visible and updates the home sleeve without restarting. A back gesture moves the current page with the finger and reveals the previous page. Cancelling restores the current page. The system owns the final gesture to the launcher.
+
+## Motion budget and references
+
+The launch flight lasts 560 ms, the volume nudge 700 ms, and the tap spin 1.55 seconds. The artwork rests between interactions. Leaving Home stops the record. Reduced motion, Battery Saver and disabled system animators suppress custom movement. The translucent surfaces use paint and gradients, with no live blur or audio processing.
+
+[Mochy Music](https://github.com/realidkroo/Mochy-Music) inspired the launch choreography, grouped settings and touch feedback. [Metiq](https://github.com/metiq-xyz/android-app) and [BitChord](https://github.com/kushagrasinghx/BitChord/releases) were additional visual references. Duke uses original Android views, artwork and motion code. See Android's [predictive back callbacks](https://developer.android.com/reference/android/window/OnBackAnimationCallback).

@@ -1,5 +1,21 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-<path android:strokeColor="#DBF1B3" android:fillColor="#00000000" android:strokeWidth="6" android:strokeLineCap="round" android:pathData="M30,60 V53 A24,24 0,0 1,78 53 V60"/>
-<path android:fillColor="#DBF1B3" android:pathData="M27,56 Q27,51 32,51 H36 Q41,51 41,56 V70 Q41,75 36,75 H35 Q27,75 27,66 Z M81,56 Q81,51 76,51 H72 Q67,51 67,56 V70 Q67,75 72,75 H73 Q81,75 81,66 Z"/>
-<path android:fillColor="#00000000" android:strokeColor="#ABAAFE" android:strokeWidth="4.2" android:strokeLineCap="round" android:pathData="M47,60 V67 M54,54 V73 M61,60 V67"/>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:rotation="-10" android:pivotX="54" android:pivotY="54">
+        <!-- The headband, then the velvet ears and face. -->
+        <path android:fillColor="#252032" android:pathData="M26 58V54C26 17 82 17 82 54V58H76V54C76 25 32 25 32 54V58Z"/>
+        <path android:fillColor="#FFF2B9" android:pathData="M28 56V54C28 19.6 80 19.6 80 54V56H77.8V54C77.8 22.6 30.2 22.6 30.2 54V56Z"/>
+        <path android:fillColor="#252032" android:pathData="M32 55L34 36Q34 31 38.5 34L47 40Q54 38 61 40L69.5 34Q74 31 74 36L76 55Q77 78 54 78Q31 78 32 55Z"/>
+        <path android:fillColor="#FE97A1" android:pathData="M37.5 44L38 38L43 42Z M65 42L70 38L70.5 44Z"/>
+        <path android:fillColor="#FFF7DD" android:pathData="M41.5 53.5C41.5 48.8 47.7 48.8 47.7 53.5V57C47.7 61.7 41.5 61.7 41.5 57Z"/>
+        <path android:fillColor="#252032" android:pathData="M44 56.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0"/>
+        <path android:fillColor="#00000000" android:strokeColor="#FFF7DD" android:strokeWidth="2.9" android:strokeLineCap="round" android:pathData="M59 56Q62.5 50 66.5 55"/>
+        <path android:fillColor="#00000000" android:strokeColor="#FFF7DD" android:strokeWidth="2.1" android:strokeLineCap="round" android:pathData="M49 61Q50 65.8 54 62Q57 65.8 59 61"/>
+        <path android:fillColor="#FF979E" android:pathData="M39.8 62C39.8 59.5 45 59.5 45 62C45 64.5 39.8 64.5 39.8 62 M63 62C63 59.5 68.2 59.5 68.2 62C68.2 64.5 63 64.5 63 62"/>
+        <!-- Over-ear headphones. -->
+        <path android:fillColor="#252032" android:pathData="M23 57Q23 48 32 48Q39 48 39 56V65Q39 73 32 73Q23 73 23 64Z M85 57Q85 48 76 48Q69 48 69 56V65Q69 73 76 73Q85 73 85 64Z"/>
+        <path android:fillColor="#FFBF53" android:pathData="M25.5 57Q25.5 50.5 32 50.5Q36.5 50.5 36.5 56V65Q36.5 70.5 32 70.5Q25.5 70.5 25.5 64Z M82.5 57Q82.5 50.5 76 50.5Q71.5 50.5 71.5 56V65Q71.5 70.5 76 70.5Q82.5 70.5 82.5 64Z"/>
+        <path android:fillColor="#FFE795" android:pathData="M29 56Q29 50.5 32.5 50.5Q36.5 50.5 36.5 56V65Q36.5 70.5 32.5 70.5Q29 70.5 29 65Z M79 56Q79 50.5 75.5 50.5Q71.5 50.5 71.5 56V65Q71.5 70.5 75.5 70.5Q79 70.5 79 65Z"/>
+        <path android:fillColor="#FFF9DE" android:pathData="M31 55Q32.4 52 34 55V60Q32.4 63 31 60Z M74 55Q75.4 52 77 55V60Q75.4 63 74 60Z"/>
+    </group>
+    <path android:fillColor="#FFF9DF" android:pathData="M30 27Q30.8 34.5 37 35.5Q30.8 36 30 44Q29.2 36 23 35.5Q29.2 34.5 30 27Z M81 62Q82 68 87 69Q82 70 81 76Q80 70 75 69Q80 68 81 62Z"/>
 </vector>

@@ -1,5 +1,13 @@
 # Verification and remaining tests
 
+## 5.0 results
+
+- Upgraded a signed v2 installation via v4 to v5 in a silent emulator. The legacy ZEB-DUKE entry remained, including in a second run with memory explicitly disabled in v4. With only the speaker connected, a deliberate waveform drag changed Android from 4 to 5 of 15 in the signed release. The display read 33% and the monitoring service was absent.
+- The suite still covers 559,344 automatic rule combinations. Additional assertions cover all manual ceilings across six scales, out-of-range requests, one-step taps, intentional increases and mute.
+- In a muted Android 16 emulator, a separate debug source copy stood in for a single active headset. A waveform drag from 4 to 11 wrote one level on release. Moving back to 4 updated the saved step. A 24% cap stopped at 3/15. With a pin at 3 and the cap off, a drag to 9 and back to 4 left the pin at 3. A cancelled drag and a far-right tap left the level unchanged. After returning to Home, a simulated system increase from 4 to 13 was corrected to 4 in the background.
+- Checked a cold launch, record spin, color change, large text, reduced motion, Back from both edges, cancelled Back, Android 13-style button navigation on the emulator and restoring an unsaved limit after a light/dark change. Android exposed the waveform as a SeekBar. Repeat with TalkBack and physical headphones before drawing wider accessibility or device conclusions.
+- On real hardware check the active output before using the waveform. Keep increases and mute tests on an isolated emulator. Android may report a different or delayed step. Physical multipoint and battery measurements remain open.
+
 ## 4.0 results
 
 - The JVM policy suite exercises 559,344 level, limit and reconnect combinations across six scales. Separate assertions cover quiet targets, pin versus current level, single-step changes and the expiry boundary for the autoplay window. The suite cannot validate Android event delivery.

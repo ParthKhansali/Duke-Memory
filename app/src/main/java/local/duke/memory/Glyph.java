@@ -25,7 +25,15 @@ final class Glyph extends View {
   }
 
   final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-  final Type kind;
+  Type kind;
+
+  void type(Type next) {
+    if (kind != next) {
+      kind = next;
+      invalidate();
+    }
+  }
+
   final Path path = new Path();
   int color;
 
