@@ -1,5 +1,12 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#CEB9FF" android:pathData="M0 0H108V108H0Z"/>
+    <!-- Match the dark Mac badge regardless of the phone's light or dark theme. -->
+    <path android:pathData="M0 0H108V108H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="54" android:startY="18" android:endX="54" android:endY="87"
+                android:startColor="#272629" android:centerColor="#101013" android:endColor="#1D1B25"/>
+        </aapt:attr>
+    </path>
     <path android:fillColor="#B89AFF" android:pathData="M0 76Q60 89 108 44V108H0Z"/>
 </vector>

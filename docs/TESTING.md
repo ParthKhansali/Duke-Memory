@@ -1,5 +1,11 @@
 # Verification and remaining tests
 
+## 5.1.1 results
+
+- Passed 559,344 rule combinations. Compared permissions and the release signing certificate with 5.1.
+- Upgraded 5.1 in a silent Android emulator. Rendered the installed package’s adaptive icon, square layers and themed silhouette and opened Home.
+- Updated a Galaxy S23 in place. Verified that the installed APK matched the release bytes, existing Bluetooth and notification permissions remained granted, the media level was unchanged and no Duke monitoring service was running while disconnected. The launcher mask and themed colors depend on the device.
+
 ## 5.1 results
 
 - Checked an in-place signed upgrade from 5.0, including a legacy ZEB-DUKE entry. The Add device page and refresh worked with an empty paired list. No monitoring service ran while disconnected.

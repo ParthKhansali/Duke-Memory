@@ -1,7 +1,11 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <group android:rotation="-10" android:pivotX="54" android:pivotY="54">
-        <path android:fillColor="#FFFFFF" android:pathData="M26 55C26 15 82 15 82 55H78C78 21 30 21 30 55Z M23 56Q23 49 29 49Q34 49 34 54V67Q34 72 29 72Q23 72 23 64Z M85 56Q85 49 79 49Q74 49 74 54V67Q74 72 79 72Q85 72 85 64Z"/>
-        <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M36 56L36 39Q36 34 40 37L47 42Q54 40 61 42L68 37Q72 34 72 39V56Q74 78 54 78Q34 78 36 56Z M42 54C42 49 48 49 48 54V57C48 62 42 62 42 57Z M58 56Q62 48 67 55L65 57Q62 54 60 58Z M47 62Q49 61 50 62Q51 64 54 62Q57 64 58 62Q59 61 61 62Q60 68 54 65Q48 68 47 62Z"/>
+    <group android:scaleX="0.92" android:scaleY="0.92" android:pivotX="54" android:pivotY="54">
+        <group android:rotation="-10" android:pivotX="54" android:pivotY="54">
+            <path android:fillColor="#FFFFFF" android:pathData="M26 55C26 15 82 15 82 55H78C78 21 30 21 30 55Z"/>
+            <path android:fillColor="#FFFFFF" android:pathData="M23 56Q23 49 29 49Q34 49 34 54V67Q34 72 29 72Q23 72 23 64Z M85 56Q85 49 79 49Q74 49 74 54V67Q74 72 79 72Q85 72 85 64Z"/>
+            <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M36 56L36 39Q36 34 40 37L47 42Q54 40 61 42L68 37Q72 34 72 39V56Q74 78 54 78Q34 78 36 56Z M42 54C42 49 48 49 48 54V57C48 62 42 62 42 57Z M58 56Q62 48 67 55L65 57Q62 54 60 58Z M47 62Q49 61 50 62Q51 64 54 62Q57 64 58 62Q59 61 61 62Q60 68 54 65Q48 68 47 62Z"/>
+        </group>
+        <path android:fillColor="#FFFFFF" android:pathData="M30 28Q31 34 36 35Q31 36 30 42Q29 36 24 35Q29 34 30 28Z M81 63Q82 68 86 69Q82 70 81 75Q80 70 76 69Q80 68 81 63Z"/>
     </group>
 </vector>

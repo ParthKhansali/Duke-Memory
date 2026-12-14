@@ -1,8 +1,8 @@
-# <img src="docs/icon.png" width="58" alt=""> Duke Memory
+# <img src="docs/android-icon.png" width="58" alt=""> Duke Memory
 
 When a laptop drops off a multipoint headset, the phone can stay connected and the volume can jump. Duke Memory remembers gradual volume adjustments for each saved Bluetooth output on Android and Mac. When the system reports a sudden increase, Duke can turn it back down. Each app works independently.
 
-**[Android 5.1 APK](https://github.com/ParthKhansali/Duke-Memory/releases/latest)** · **[Mac 1.0 for Apple silicon](https://github.com/ParthKhansali/Duke-Memory/releases/tag/mac-v1.0)** · [How it started](https://www.parthkhansali.tech/projects/duke-memory/) · [Report a device issue](https://github.com/ParthKhansali/Duke-Memory/issues/new/choose)
+**[Android 5.1.1 APK](https://github.com/ParthKhansali/Duke-Memory/releases/latest)** · **[Mac 1.0 for Apple silicon](https://github.com/ParthKhansali/Duke-Memory/releases/tag/mac-v1.0)** · [How it started](https://www.parthkhansali.tech/projects/duke-memory/) · [Report a device issue](https://github.com/ParthKhansali/Duke-Memory/issues/new/choose)
 
 Android 13+ · macOS 13+ · Apache 2.0
 
@@ -17,7 +17,7 @@ Android 13+ · macOS 13+ · Apache 2.0
   <img src="docs/settings.png" width="183" alt="Sky record color, motion preferences, devices and Quick Settings">
 </p>
 
-These are Android emulator captures. The dark screens use simulated headset and speaker profiles. The light screen shows the release app with no headset connected.
+These Android 5.1 emulator captures predate the 5.1.1 icon update. The dark screens use simulated headset and speaker profiles. The light screen shows the release app with no headset connected.
 
 ## Get started on Android
 

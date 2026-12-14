@@ -1,6 +1,6 @@
 # A pocket record player
 
-Duke wears yellow headphones on the launcher, the record label and the settings preview. The adaptive icon includes a separate monochrome silhouette. The waveform is a translucent control over the colored sleeve. Its handle shows a media step. Neither the artwork nor the animation samples audio.
+Duke wears yellow headphones on the launcher, the record label and the settings preview. The Android 5.1.1 adaptive icon places the same face on a dark gradient and a lavender curve. Its small foreground inset leaves room for circular masks. The monochrome silhouette includes two sparks. The launcher handles the mask and any themed colors. The Mac build uses docs/icon.png, while docs/android-icon.png is the Android round rendering. The waveform is a translucent control over the colored sleeve. Its handle shows a media step. Neither the artwork nor the animation samples audio.
 
 ## Interaction
 

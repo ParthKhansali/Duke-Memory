@@ -656,7 +656,7 @@ final class Panels {
     action(QUIET, "Quiet now tile", "Add to Quick Settings", () -> QuietTile.request(h));
     alertNote = action(BELL, "Notifications", "Quiet now and restart alerts", h::notices);
     section("About");
-    action(HEART, "How Duke works", "Version 5.1  ·  Works offline", this::about);
+    action(HEART, "How Duke works", "Version 5.1.1  ·  Works offline", this::about);
     refreshTarget(h.audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
   }
 

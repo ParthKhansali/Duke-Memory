@@ -14,6 +14,8 @@ The original ZEB-DUKE headphones paired simultaneously with a Mac and a phone. D
 
 - v5.1 adds an always-available Bluetooth shortcut, paired-device picker, explicit LE headset and speaker enrollment, manual Reduce motion and a record and waveform that follow manual and system volume changes. Version code 6. Preserve earlier manual motion choices.
 
+- v5.1.1 (code 7) updates the Android launcher, round icon and themed silhouette to match the dark Mac appearance. Keep the new Android background separate from the record artwork and the original Mac source asset.
+
 ## Mac 1.0
 
 [Mac setup and release checks](macos/README.md) cover installation and limits. Profile.swift holds correction rules and gesture bounds, Audio.swift bridges output notifications and preferences, Views.swift holds the panel and main.swift owns the application lifecycle. Icon.swift runs only at build time. Preserve local.parth.DukeMemory, the legacy level migration, one main app login item and menu visibility. Use mac-v tags for Mac and keep the Android APK as the GitHub latest release. No real Bluetooth output was available for the initial Mac 1.0 UI and installation checks. Test multi-device reconnect and actual login on hardware when available.
@@ -40,7 +42,7 @@ The public repo is ParthKhansali/Duke-Memory. The canonical project page is http
 
 ## Releases
 
-Use a version code above 6. Increment versionCode and versionName in AndroidManifest.xml and update the version in Panels.java and the separate website src/data/duke.ts. Run tests from a clean checkout. Debug signing stays local. For authorized releases set DUKE_KEYSTORE and DUKE_PASS_FILE to paths outside the checkout. Run ./build.sh, verify apksigner output against the previous release and compute SHA-256. Keep the tag, manifest and published APK aligned. CI builds with a throwaway debug key. Never use that binary as a release.
+Use a version code above 7. Increment versionCode and versionName in AndroidManifest.xml and update the version in Panels.java and the separate website src/data/duke.ts. Run tests from a clean checkout. Debug signing stays local. For authorized releases set DUKE_KEYSTORE and DUKE_PASS_FILE to paths outside the checkout. Run ./build.sh, verify apksigner output against the previous release and compute SHA-256. Keep the tag, manifest and published APK aligned. CI builds with a throwaway debug key. Never use that binary as a release.
 
 ## Next priorities
 
