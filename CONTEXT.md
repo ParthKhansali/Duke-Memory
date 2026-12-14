@@ -2,7 +2,7 @@
 
 ## Problem and history
 
-The original ZEB-DUKE headphones paired simultaneously with a Mac and a phone. During a phone connection test the Mac stayed on Bluetooth and its volume went from 19% to 88%. A private macOS menu bar utility first capped the volume, then learned gradual changes and started at login. A Mac cannot correct Android after the user walks out of range. This repository is the independent **Android app**. It does not sync state with a Mac or change firmware.
+The original ZEB-DUKE headphones paired simultaneously with a Mac and a phone. During a phone connection test the Mac stayed on Bluetooth and its volume went from 19% to 88%. A private macOS menu bar utility first capped the volume, then learned gradual changes and started at login. A Mac cannot correct Android after the user walks out of range. The Android and macOS apps now share this repository and artwork. They keep independent local profiles and neither changes headset firmware.
 
 - v1 was a local Android prototype. It sampled every 200 ms when connected and every 1.5 seconds while waiting. Its UI refreshed every 500 ms.
 - v2 added the adaptive icon, light and dark modes, a dial and event-based connected-device monitoring. It only targeted ZEB-DUKE and displayed the stored target. A reported mismatch exposed an ambiguity between the current stream and saved profile.
@@ -14,7 +14,11 @@ The original ZEB-DUKE headphones paired simultaneously with a Mac and a phone. D
 
 - v5.1 adds an always-available Bluetooth shortcut, paired-device picker, explicit LE headset and speaker enrollment, manual Reduce motion and a record and waveform that follow manual and system volume changes. Version code 6. Preserve earlier manual motion choices.
 
-## Source map
+## Mac 1.0
+
+[Mac setup and release checks](macos/README.md) cover installation and limits. Profile.swift holds correction rules and gesture bounds, Audio.swift bridges output notifications and preferences, Views.swift holds the panel and main.swift owns the application lifecycle. Icon.swift runs only at build time. Preserve local.parth.DukeMemory, the legacy level migration, one main app login item and menu visibility. Use mac-v tags for Mac and keep the Android APK as the GitHub latest release. No real Bluetooth output was available for the initial Mac 1.0 UI and installation checks. Test multi-device reconnect and actual login on hardware when available.
+
+## Android source map
 
 The source root is app/src/main/java/local/duke/memory. AndroidManifest.xml is under app/src/main. API 33 minimum, compile and target 36. Bash and Android SDK tools build this repository directly. No Gradle sync is needed.
 

@@ -1,10 +1,14 @@
 # <img src="docs/icon.png" width="58" alt=""> Duke Memory
 
-When a laptop drops off a multipoint headset, the phone can stay connected and the volume can jump. Duke Memory watches Android's media level, remembers gradual adjustments for each enrolled Bluetooth device and turns a sudden increase back down.
+When a laptop drops off a multipoint headset, the phone can stay connected and the volume can jump. Duke Memory remembers gradual volume adjustments for each saved Bluetooth output on Android and Mac. When the system reports a sudden increase, Duke can turn it back down. Each app works independently.
 
-**[Download the signed APK](https://github.com/ParthKhansali/Duke-Memory/releases/latest)** · [How it started](https://www.parthkhansali.tech/projects/duke-memory/) · [Report a device issue](https://github.com/ParthKhansali/Duke-Memory/issues/new/choose)
+**[Android 5.1 APK](https://github.com/ParthKhansali/Duke-Memory/releases/latest)** · **[Mac 1.0 for Apple silicon](https://github.com/ParthKhansali/Duke-Memory/releases/tag/mac-v1.0)** · [How it started](https://www.parthkhansali.tech/projects/duke-memory/) · [Report a device issue](https://github.com/ParthKhansali/Duke-Memory/issues/new/choose)
 
-Android 13+ · Bluetooth media volume · Apache 2.0
+Android 13+ · macOS 13+ · Apache 2.0
+
+**On Mac** open [the Mac setup and build guide](macos/README.md). The app uses a headphones icon while protecting a saved output. The Mac download is ad hoc signed and has not been notarized.
+
+## Android
 
 <p>
   <img src="docs/connected.png" width="183" alt="Simulated Bluetooth output restored to step 4 of 15 in dark mode">
@@ -15,7 +19,7 @@ Android 13+ · Bluetooth media volume · Apache 2.0
 
 These are Android emulator captures. The dark screens use simulated headset and speaker profiles. The light screen shows the release app with no headset connected.
 
-## Get started
+## Get started on Android
 
 1. Pause playback and take off your headphones for setup. Open Duke Memory and allow **Nearby devices**. The first identifiable Bluetooth Classic stereo output you use becomes your first profile. Connect it now or later.
 2. A new profile starts low, around 10% rounded down or one step on short scales. Duke leaves a quieter level alone. Wait two seconds, then use your volume buttons one step at a time. Duke learns those adjustments.

@@ -1,6 +1,14 @@
 # Privacy and permissions
 
-Duke Memory works offline. There is no account, ad SDK, analytics backend, crash upload or network permission. GitHub handles downloads and issue submissions under its own policies.
+Duke Memory works offline. There is no account, ad SDK, analytics backend or crash upload. GitHub handles downloads and issue submissions under its own policies.
+
+## Mac
+
+The Mac app reads the current audio output, available Bluetooth outputs and changes to their volume through Core Audio. It stores saved device UIDs, names, volume preferences, appearance and the last correction locally in user defaults. Forget removes a profile. A legacy ZEB-DUKE level can be imported once. Open at login registers the main app with macOS. There is no audio recording, cloud sync or network request from the app.
+
+## Android
+
+The Android app has no network permission.
 
 - Nearby devices (Bluetooth connect) identifies the active Bluetooth media output. The Add device page reads paired names, addresses and device classes from Android when opened, refreshed or resumed. Only saved profiles persist. This does not start a discovery scan, pair devices or redirect playback.
 - Modify audio settings lets the app lower the media level automatically and apply deliberate waveform adjustments in either direction. This affects all apps playing through that stream.
