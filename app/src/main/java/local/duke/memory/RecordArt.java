@@ -14,7 +14,9 @@ final class RecordArt extends FrameLayout {
   final RectF box = new RectF();
   final PathInterpolator ease = new PathInterpolator(.18f, .84f, .25f, 1f);
   ValueAnimator beat, progress, spin;
-  float platter, label, preview = -1;
+  float platter, label;
+  private boolean scrubbing, released;
+  private float wave, direction = 1, tilt;
   Shader pane;
 
   protected void onSizeChanged(int w, int h, int oldW, int oldH) {
@@ -45,7 +47,6 @@ final class RecordArt extends FrameLayout {
   }
 
   float phase = 1, value = -1, target = -1;
-  boolean wink;
   int secondary;
 
   RecordArt(Home h) {
@@ -53,7 +54,7 @@ final class RecordArt extends FrameLayout {
     home = h;
     setWillNotDraw(false);
     setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
-    setOnClickListener(v -> nod(true));
+    setOnClickListener(v -> playRecord());
   }
 
   void colors(int other) {
@@ -61,35 +62,83 @@ final class RecordArt extends FrameLayout {
     invalidate();
   }
 
+  // Finger movement drives the drawing directly, with no timer while held still.
+  void scrub(float position) {
+    if (!scrubbing) {
+      if (progress != null) progress.cancel();
+      if (spin != null) spin.cancel();
+      if (beat != null) beat.cancel();
+      phase = 1;
+      scrubbing = true;
+    }
+    float delta = position - value;
+    if (home.motion() && delta != 0) {
+      direction = Math.signum(delta);
+      platter = (platter + delta * 540) % 360;
+      label = (label + delta * 300) % 360;
+      wave = Math.min(1, wave + Math.abs(delta) * 30);
+    }
+    value = position;
+    invalidate();
+  }
+
+  void finishScrub() {
+    if (!scrubbing) return;
+    scrubbing = false;
+    released = true;
+    invalidate();
+  }
+
+  // Both a hardware key and a release settle on Android's confirmed step.
+  // A new key press starts at the current frame, even during an earlier turn.
   void display(int v, int max) {
     float next = v / (float) Math.max(1, max);
-    if (target == next) return;
+    if (scrubbing || (target == next && !released)) return;
+    boolean settling = released;
+    released = false;
     target = next;
     if (progress != null) progress.cancel();
     if (value < 0 || !home.motion() || !home.stage.isHome()) {
       value = next;
+      wave = tilt = 0;
       invalidate();
       return;
     }
-    progress = ValueAnimator.ofFloat(value, next);
-    progress.setDuration(190);
-    progress.setInterpolator(ease);
+    if (spin != null) spin.cancel();
+    float from = value, start = platter % 360, face = ((label + 540) % 360) - 180;
+    if (!settling) direction = Math.signum(next - from);
+    float distance =
+        settling
+            ? 540 * (next - from) + direction * 16
+            : direction * (68 + Math.min(170, Math.abs(next - from) * 320));
+    float initialTilt = tilt, initialWave = wave;
+    progress = ValueAnimator.ofFloat(0, 1);
+    progress.setDuration(settling ? 340 : 460);
+    progress.setInterpolator(new android.view.animation.LinearInterpolator());
     progress.addUpdateListener(
         a -> {
-          value = (float) a.getAnimatedValue();
+          float t = (float) a.getAnimatedValue();
+          float glide = ease.getInterpolation(Math.min(1, t * 1.9f));
+          float arc = 1 - (1 - t) * (1 - t);
+          float pulse = (float) Math.sin(t * Math.PI);
+          value = from + (next - from) * glide;
+          platter = start + distance * arc;
+          label = face * (1 - arc);
+          tilt = initialTilt * (1 - arc) + direction * (settling ? 3 : 21) * pulse;
+          wave = Math.min(1, initialWave * (1 - t) + pulse);
           invalidate();
         });
     progress.start();
-    if (beat == null || !beat.isRunning()) nod(false);
   }
 
-  void nod(boolean manual) {
+  void playRecord() {
     if (!home.motion() || !home.stage.isHome()) return;
-    turn(manual);
+    if (scrubbing) return;
+    if (progress != null && progress.isRunning()) progress.end();
+    turn(true);
     if (beat != null) beat.cancel();
-    wink = manual;
     beat = ValueAnimator.ofFloat(0, 1);
-    beat.setDuration(manual ? 660 : 395);
+    beat.setDuration(660);
     beat.setInterpolator(new android.view.animation.LinearInterpolator());
     beat.addUpdateListener(
         a -> {
@@ -103,7 +152,8 @@ final class RecordArt extends FrameLayout {
     if (beat != null) beat.cancel();
     if (progress != null) progress.cancel();
     if (spin != null) spin.cancel();
-    label = 0;
+    scrubbing = released = false;
+    wave = tilt = label = 0;
     phase = 1;
     value = target;
     invalidate();
@@ -196,7 +246,7 @@ final class RecordArt extends FrameLayout {
     fill(secondary);
     c.drawCircle(0, 0, 52, paint);
     c.save();
-    c.rotate(label);
+    c.rotate(label + tilt);
     c.translate(0, -5 * e);
     c.rotate((float) Math.sin(phase * 2 * Math.PI) * e * 12);
     // Cat ears and soft cheeks.
@@ -232,7 +282,7 @@ final class RecordArt extends FrameLayout {
       path.lineTo(27, -18);
       path.close();
       c.drawPath(path, paint);
-      if (wink && side == 1 && phase > .13 && phase < .63) {
+      if (side == 1 && phase > .13 && phase < .63) {
         line(CREAM, 3);
         arc(c, 13, 4, 5, 4, 195, 148);
       } else {
@@ -251,7 +301,7 @@ final class RecordArt extends FrameLayout {
     star(c, 57, 52, 10 + e * 3, CREAM);
     star(c, 73, -42, 7 + e * 3, INK);
     star(c, -78, 39, 6 + e * 3, INK);
-    if (wink && e > .01f) {
+    if (e > .01f) {
       note(c, -76 + phase * 12, -24 - 52 * phase, e, INK);
       note(c, 55 + phase * 8, -36 - 41 * phase, e * .85f, CREAM);
     }
@@ -264,7 +314,7 @@ final class RecordArt extends FrameLayout {
     paint.setShader(null);
     line(0x99ffffff, d * .85f);
     c.drawRoundRect(d * 12, mid - 23 * d, w - 12 * d, mid + 23 * d, 24 * d, 24 * d, paint);
-    float progress = preview >= 0 ? preview : Math.max(0, value);
+    float progress = Math.max(0, value);
     float cursor = left + (w - left * 2) * progress;
     if (home.slider != null && home.slider.hasFocus()) {
       line(INK, 1.6f * d);
@@ -273,13 +323,18 @@ final class RecordArt extends FrameLayout {
     for (int i = 0; i < 48; i++) {
       boolean lit = i < Math.round(progress * 48);
       float a = i / 47f;
+      // A short crest travels with the handle. The bars rest at their original heights.
+      float offset = (a - progress) * direction;
+      float falloff = Math.max(0, 1 - Math.abs(offset) * 1.9f);
+      float ripple = wave * falloff * (float) Math.cos(offset * 39 - Math.toRadians(platter * 3));
       float pulse = e * (float) Math.cos(13 * a - phase * 6);
-      float x = left + i * step,
-          r = d * (float) (5.5 + Math.abs(Math.sin(13 * a) * Math.cos(24 * a)) * 9 + 3 * pulse);
+      float x = left + i * step;
+      float base = (float) Math.abs(Math.sin(13 * a) * Math.cos(24 * a));
+      float r = d * Math.max(2, Math.min(19, 5.5f + base * 9 + 3 * pulse + 7 * ripple));
       line(lit ? INK : 0x4b242129, Math.min(step * .56f, 3.7f * d));
       if (Math.abs(x - cursor) > d * 7) c.drawLine(x, mid - r, x, mid + r, paint);
     }
-    float half = (preview < 0 ? 6 : 8) * d, ht = (preview < 0 ? 17 : 20) * d;
+    float half = (scrubbing ? 8 : 6) * d, ht = (scrubbing ? 20 : 17) * d;
     pill(
         c, cursor - half - d, mid - ht - d, 2 * half + 2 * d, 2 * ht + 2 * d, half + d, 0xbaffffff);
     pill(c, cursor - half, mid - ht, 2 * half, 2 * ht, half, INK);

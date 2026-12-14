@@ -77,11 +77,10 @@ final class MediaSlider extends SeekBar {
       if (!sameOutput(displayedOutput, device) || !Watch.controllable(audio)) return false;
       int type = device.getType();
       if (type != AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
-          && type != AudioDeviceInfo.TYPE_BLUETOOTH_A2DP
+          && !Devices.mediaOutput(device)
           && type != AudioDeviceInfo.TYPE_WIRED_HEADPHONES
           && type != AudioDeviceInfo.TYPE_WIRED_HEADSET
-          && type != AudioDeviceInfo.TYPE_USB_HEADSET
-          && type != AudioDeviceInfo.TYPE_BLE_HEADSET) return false;
+          && type != AudioDeviceInfo.TYPE_USB_HEADSET) return false;
       profile = Devices.lookup(h, device);
       range = audio.getStreamMaxVolume(STREAM_MUSIC);
       original = audio.getStreamVolume(STREAM_MUSIC);
@@ -113,7 +112,6 @@ final class MediaSlider extends SeekBar {
 
   private void commit(int requested) {
     AudioDeviceInfo initial = route;
-    boolean previewed = tracking;
     cancel();
     if (initial == null) return;
     try {
@@ -132,10 +130,6 @@ final class MediaSlider extends SeekBar {
           || !Watch.controllable(audio)
           || audio.getStreamVolume(STREAM_MUSIC) != original) return;
       audio.setStreamVolume(STREAM_MUSIC, goal, 0);
-      if (previewed && audio.getStreamVolume(STREAM_MUSIC) == goal) {
-        if (h.record.progress != null) h.record.progress.cancel();
-        h.record.value = goal / (float) range;
-      }
       // No grace period for unrelated jumps. Accept only exact, same-route readback.
       if (Watch.live != null
           && profile != null
@@ -160,18 +154,16 @@ final class MediaSlider extends SeekBar {
     tracking = false;
     setPressed(false);
     if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(false);
-    h.record.preview = -1;
-    h.record.invalidate();
+    h.record.finishScrub();
   }
 
   private float thumbPosition() {
     return h.dp(29) + (getWidth() - 2 * h.dp(29)) * original / (float) range;
   }
 
-  private int stepAt(float x) {
+  private float position(float x) {
     float inset = h.dp(29);
-    return Math.round(
-        range * Math.max(0, Math.min(1, (x - inset) / Math.max(1, getWidth() - 2 * inset))));
+    return Math.max(0, Math.min(1, (x - inset) / Math.max(1, getWidth() - 2 * inset)));
   }
 
   public boolean onTouchEvent(MotionEvent event) {
@@ -205,7 +197,9 @@ final class MediaSlider extends SeekBar {
       setPressed(true);
       getParent().requestDisallowInterceptTouchEvent(true);
     }
-    int goal = Rule.manual(stepAt(event.getX()), range, limit);
+    float fraction = position(event.getX());
+    int requested = Math.round(range * fraction);
+    int goal = Rule.manual(requested, range, limit);
     if (!Rule.permitRaise(original, goal, muted, tracking && fromThumb && dx > slop)) {
       if (action == MotionEvent.ACTION_UP) {
         cancel();
@@ -224,8 +218,9 @@ final class MediaSlider extends SeekBar {
       return true;
     }
     if (tracking) {
-      h.record.preview = goal / (float) range;
-      h.record.invalidate();
+      // Follow the finger between steps, but never preview beyond a limit or blocked raise.
+      float ceiling = Rule.manual(range, range, limit) / (float) range;
+      h.record.scrub(goal == requested ? Math.min(fraction, ceiling) : goal / (float) range);
       h.reading(goal, range, true);
     }
     return true;

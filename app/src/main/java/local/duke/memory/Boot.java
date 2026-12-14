@@ -15,7 +15,8 @@ public class Boot extends BroadcastReceiver {
       Watch.start(c, false);
       return;
     }
-    if (!BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED.equals(action)) return;
+    boolean le = BluetoothLeAudio.ACTION_LE_AUDIO_CONNECTION_STATE_CHANGED.equals(action);
+    if (!le && !BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED.equals(action)) return;
     int state = i.getIntExtra(BluetoothProfile.EXTRA_STATE, -1);
     if (state != BluetoothProfile.STATE_CONNECTED && state != BluetoothProfile.STATE_DISCONNECTED)
       return;
@@ -29,7 +30,7 @@ public class Boot extends BroadcastReceiver {
     } catch (SecurityException denied) {
       return;
     }
-    if (id == null && !p.getBoolean("armed", false)) return;
+    if (id == null && (le || !p.getBoolean("armed", false))) return;
     if (Devices.paused(p, id)) return;
     if (state == BluetoothProfile.STATE_DISCONNECTED) {
       if (Watch.live != null) Watch.live.disconnected(id);

@@ -1,5 +1,12 @@
 # Verification and remaining tests
 
+## 5.1 results
+
+- Checked an in-place signed upgrade from 5.0, including a legacy ZEB-DUKE entry. The Add device page and refresh worked with an empty paired list. No monitoring service ran while disconnected.
+- In a separate, disposable debug build, simulated a paired speaker, two identically named earbuds, an unavailable car and an active ZEB-DUKE. Added the speaker, pinned and paused it, then saved one set of earbuds. Restarted with three profiles, rejected the unavailable pairing, and forgot the speaker. Two profiles remained. The active output stayed at 4/15. No simulated route or fixture ships in the APK.
+- With emulator Battery Saver on and Reduce motion off, dragged 8 to 3 to 11. Reviewed frames during the drag and volume key changes from 11 to 12 and back. Checked manual motion preference across an upgrade and restart, a cancelled drag, a blocked high tap, and a simulated background correction from 13 back to 4. The 559,344 rule checks passed.
+- Pending hardware tests include switching between two paired audio products, LE Audio group and address reporting, and resuming after background restrictions. Test from low levels with playback stopped. Keep any spike simulations on a silent emulator.
+
 ## 5.0 results
 
 - Upgraded a signed v2 installation via v4 to v5 in a silent emulator. The legacy ZEB-DUKE entry remained, including in a second run with memory explicitly disabled in v4. With only the speaker connected, a deliberate waveform drag changed Android from 4 to 5 of 15 in the signed release. The display read 33% and the monitoring service was absent.

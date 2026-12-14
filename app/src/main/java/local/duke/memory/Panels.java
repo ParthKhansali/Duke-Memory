@@ -62,6 +62,9 @@ final class Panels {
         case "devices":
           devices();
           break;
+        case "paired":
+          paired();
+          break;
         case "device":
           controls(id);
           break;
@@ -94,6 +97,7 @@ final class Panels {
   }
 
   void returned() {
+    if (picker != null && !picker.isAttachedToWindow()) picker = null;
     if (h.stage.isHome()) {
       body = null;
       targetLabel = null;
@@ -267,15 +271,126 @@ final class Panels {
     wasEnabled = Watch.enabled(h);
     new Jacket(h, body, "Bluetooth audio", ids.isEmpty() ? "Ready to pair" : devicesNote());
     if (ids.isEmpty())
-      copy(
-          "Choose a Bluetooth Classic stereo output for media. Duke works with one output at a"
-              + " time.");
+      copy("Save headphones, speakers or car audio. Duke follows one media output at a" + " time.");
+    action(BT, "Add device", "Choose from paired devices", h::addDevice);
     if (active != null) deviceRow(active, true);
     for (String id : ids) if (!id.equals(active)) deviceRow(id, false);
     if (addShown) primary("Remember current output", h::enroll);
     action(BT, "Bluetooth settings", "Pair or switch audio devices", h::bluetooth);
     if (ids.isEmpty() && !wasEnabled) primary("Start volume memory", h::requestFirst);
     body = host;
+  }
+
+  private LinearLayout picker;
+  private int request;
+
+  void paired() {
+    if (picker != null && picker.getParent() == body) {
+      refreshPaired();
+      return;
+    }
+    sheet("Add device");
+    route("paired", "");
+    picker = h.group(body, false, 0);
+    refreshPaired();
+  }
+
+  void refreshPaired() {
+    LinearLayout list = picker;
+    if (list == null || list.getParent() != body || !h.visible) return;
+    int token = ++request;
+    list.removeAllViews();
+    LinearLayout previous = body;
+    body = list;
+    copy("Reading paired devices...");
+    body = previous;
+    new Thread(
+            () -> {
+              try {
+                java.util.List<Devices.Paired> results = Devices.paired(h.getApplicationContext());
+                h.ui.post(() -> showPaired(token, results, false));
+              } catch (RuntimeException unavailable) {
+                h.ui.post(() -> showPaired(token, null, true));
+              }
+            },
+            "Paired devices")
+        .start();
+  }
+
+  void showPaired(int token, java.util.List<Devices.Paired> results, boolean error) {
+    if (token != request
+        || picker == null
+        || picker.getParent() != body
+        || !h.visible
+        || h.isDestroyed()) return;
+    LinearLayout previous = body;
+    body = picker;
+    picker.removeAllViews();
+    if (!h.nearby()) {
+      copy("Allow Nearby devices to choose a paired headset.");
+      action(BT, "Allow Nearby devices", "", h::addDevice);
+    } else if (results == null) {
+      copy(
+          error
+              ? "Android couldn't read the paired devices."
+              : "Turn on Bluetooth to see paired devices.");
+    } else {
+      String active = Devices.current(h);
+      if (active == null && h.bluetoothOutput())
+        action(HEAD, "Remember current output", "Use the active Bluetooth audio device", h::enroll);
+      if (results.isEmpty())
+        copy(
+            "No paired devices yet. Pair your headphones, speaker or car in Bluetooth settings,"
+                + " then return here.");
+      else copy("Choose a media device. You can save it even while disconnected.");
+      boolean other = false;
+      java.util.Map<String, Integer> counts = new java.util.HashMap<>();
+      for (Devices.Paired p : results) counts.merge(p.name, 1, Integer::sum);
+      for (Devices.Paired p : results) {
+        if (!p.audio && !other) {
+          section("Other paired devices");
+          copy("Only devices that play Bluetooth media can use volume memory.");
+          other = true;
+        }
+        String name = counts.get(p.name) > 1 ? p.name + " · " + p.id.substring(12) : p.name;
+        String saved = Devices.resolve(h.prefs, p.id, name);
+        if (saved != null) {
+          action(
+              HEAD,
+              counts.get(p.name) > 1 ? name : h.name(saved),
+              saved.equals(active) ? "Active output" : "Saved · Device controls",
+              () -> controls(saved));
+        } else {
+          action(p.audio ? HEAD : BT, name, "Add to volume memory", () -> addPaired(p.id, name));
+        }
+      }
+    }
+    action(BT, "Bluetooth settings", "Pair a new device", h::bluetooth);
+    if (h.nearby()) action(REFRESH, "Refresh list", "", this::refreshPaired);
+    body = previous;
+  }
+
+  void addPaired(String id, String name) {
+    boolean on = Watch.enabled(h);
+    confirm(
+        "Add " + name + "?",
+        (on
+                ? "The first time this device plays media, Duke can turn it down to about 10% or"
+                    + " one step. "
+                : "Volume memory is off. You can turn it on from Home when you're ready. ")
+            + "This saves a separate profile. It doesn't switch your audio output.",
+        "Save device",
+        () -> {
+          if (!h.nearby() || !Devices.bonded(h, id)) {
+            info("Device unavailable", "Check Bluetooth settings and refresh the paired list.");
+            return;
+          }
+          String existing = Devices.resolve(h.prefs, id, name);
+          String saved = existing == null ? Devices.saveProfile(h.prefs, id, name) : existing;
+          if (saved == null) return;
+          h.resync();
+          controls(saved);
+        });
   }
 
   void deviceRow(String id, boolean active) {
@@ -499,7 +614,7 @@ final class Panels {
         () -> {
           h.render();
           h.stage.home();
-          h.record.nod(true);
+          h.record.playRecord();
         });
     if (h.noticesMissing()) {
       action(
@@ -529,11 +644,11 @@ final class Panels {
         option(
             DISC,
             "Reduce motion",
-            "Automatic in Battery Saver",
+            "Keep the record and pages still",
             h.prefs.getBoolean("still", false),
             b -> {
               h.prefs.edit().putBoolean("still", b).apply();
-              h.budget();
+              h.readMotionPreference();
             });
 
     section("Listening");
@@ -541,7 +656,7 @@ final class Panels {
     action(QUIET, "Quiet now tile", "Add to Quick Settings", () -> QuietTile.request(h));
     alertNote = action(BELL, "Notifications", "Quiet now and restart alerts", h::notices);
     section("About");
-    action(HEART, "How Duke works", "Version 5.0  ·  Works offline", this::about);
+    action(HEART, "How Duke works", "Version 5.1  ·  Works offline", this::about);
     refreshTarget(h.audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
   }
 

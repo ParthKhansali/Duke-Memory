@@ -284,7 +284,7 @@ public class Home extends Activity {
     click(mainAction, contrast, 30, this::primary);
     actionSurface = (GradientDrawable) ((RippleDrawable) mainAction.getBackground()).getDrawable(0);
     gap(actions, 9);
-    circle(actions, BT, card, "Bluetooth settings", this::bluetooth);
+    circle(actions, BT, card, "Add Bluetooth device", this::addDevice);
     gap(actions, 9);
     circle(actions, CLOCK, card, "Recent activity", panels::activity);
     LinearLayout panel = group(page, false, 20);
@@ -403,14 +403,12 @@ public class Home extends Activity {
   final BroadcastReceiver volume =
       new BroadcastReceiver() {
         public void onReceive(Context c, Intent i) {
-          if (PowerManager.ACTION_POWER_SAVE_MODE_CHANGED.equals(i.getAction())) budget();
           refresh();
         }
       };
 
-  void budget() {
-    reduced =
-        prefs.getBoolean("still", false) || getSystemService(PowerManager.class).isPowerSaveMode();
+  void readMotionPreference() {
+    reduced = prefs.getBoolean("still", false);
     if (reduced) settleMotion();
     refresh();
   }
@@ -418,13 +416,13 @@ public class Home extends Activity {
   public void onResume() {
     super.onResume();
     visible = true;
-    budget();
+    readMotionPreference();
     Watch.observer = this::refresh;
     audio.registerAudioDeviceCallback(changes, ui);
     IntentFilter f = new IntentFilter(Watch.VOLUME);
-    f.addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED);
     registerReceiver(volume, f, RECEIVER_NOT_EXPORTED);
     getContentResolver().registerContentObserver(Settings.System.CONTENT_URI, true, settings);
+    panels.refreshPaired();
     // registerAudioDeviceCallback delivers the initial devices on resume.
     render();
   }
@@ -476,8 +474,7 @@ public class Home extends Activity {
   }
 
   boolean bluetoothOutput() {
-    AudioDeviceInfo a = output();
-    return a != null && a.getType() == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP;
+    return Devices.mediaOutput(output());
   }
 
   void reading(int v, int max, boolean preview) {
@@ -509,9 +506,7 @@ public class Home extends Activity {
     AudioDeviceInfo displayedOutput = output();
     boolean known = !profile.isEmpty(),
         paused = Devices.paused(prefs, active),
-        bt =
-            displayedOutput != null
-                && displayedOutput.getType() == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP;
+        bt = Devices.mediaOutput(displayedOutput);
     boolean pin = prefs.getBoolean(key("pin"), false);
     int max = audio.getStreamMaxVolume(STREAM_MUSIC), v = audio.getStreamVolume(STREAM_MUSIC);
     int saved = Watch.target(prefs, profile, max), cap = prefs.getInt(key("limit"), 100);
@@ -551,7 +546,7 @@ public class Home extends Activity {
                 ? "Turn on memory"
                 : active != null
                     ? Watch.live == null ? "Retry monitor" : "Quiet now"
-                    : bt ? "Add device" : armed ? "Connect audio" : "My devices";
+                    : bt ? "Add device" : armed ? "Add device" : "My devices";
     if (!TextUtils.equals(cta.getText(), button) && motion() && stage.isHome()) {
       cta.setAlpha(.35f);
       cta.setTranslationY(dp(4));
@@ -619,7 +614,6 @@ public class Home extends Activity {
       String id = active;
       if (Watch.quiet(this, id)) {
         render();
-        record.nod(false);
       } else
         panels.info(
             "Volume unchanged",
@@ -630,7 +624,7 @@ public class Home extends Activity {
       enroll();
       return;
     }
-    if (prefs.getBoolean("armed", false)) bluetooth();
+    if (prefs.getBoolean("armed", false)) addDevice();
     else panels.devices();
   }
 
@@ -669,7 +663,7 @@ public class Home extends Activity {
       return;
     }
     AudioDeviceInfo d = output();
-    if (d == null || d.getType() != AudioDeviceInfo.TYPE_BLUETOOTH_A2DP) {
+    if (!Devices.mediaOutput(d)) {
       bluetooth();
       return;
     }
@@ -692,7 +686,8 @@ public class Home extends Activity {
               || Devices.add(prefs, current) == null) {
             panels.info(
                 "Can't identify this output",
-                "Choose one Bluetooth Classic stereo output with an available device address.");
+                "Choose one Bluetooth audio output. Android must share its device address with"
+                    + " Duke.");
             return;
           }
           prefs.edit().putBoolean("enabled", true).apply();
@@ -718,6 +713,11 @@ public class Home extends Activity {
     }
   }
 
+  void addDevice() {
+    if (nearby()) panels.paired();
+    else requestPermissions(new String[] {BLUETOOTH_CONNECT}, 4);
+  }
+
   void bluetooth() {
     open(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS));
   }
@@ -738,7 +738,8 @@ public class Home extends Activity {
       return;
     }
     if (nearby()) {
-      if (code == 2) enroll();
+      if (code == 4) panels.paired();
+      else if (code == 2) enroll();
       else requestFirst();
     } else if (!shouldShowRequestPermissionRationale(BLUETOOTH_CONNECT) && results.length > 0)
       panels.confirm(

@@ -2,7 +2,7 @@
 
 Duke Memory works offline. There is no account, ad SDK, analytics backend, crash upload or network permission. GitHub handles downloads and issue submissions under its own policies.
 
-- Nearby devices (Bluetooth connect) identifies the current A2DP output. The app does not perform a discovery scan.
+- Nearby devices (Bluetooth connect) identifies the active Bluetooth media output. The Add device page reads paired names, addresses and device classes from Android when opened, refreshed or resumed. Only saved profiles persist. This does not start a discovery scan, pair devices or redirect playback.
 - Modify audio settings lets the app lower the media level automatically and apply deliberate waveform adjustments in either direction. This affects all apps playing through that stream.
 - Connected-device foreground service permissions allow background observation while an enrolled device is present. Notifications show monitoring or a request to resume.
 - Boot completed lets Android check saved devices after restart if enabled. Device settings changes are signals to recheck media volume. Duke does not store unrelated settings.

@@ -1,6 +1,6 @@
 package local.duke.memory;
 
-import android.bluetooth.BluetoothDevice;
+import android.bluetooth.*;
 import android.content.*;
 import android.media.*;
 import java.util.*;
@@ -10,7 +10,8 @@ final class Devices {
 
   static String address(String s) {
     if (s == null || s.equals("02:00:00:00:00:00") || s.equals("00:00:00:00:00:00")) return "";
-    return android.bluetooth.BluetoothAdapter.checkBluetoothAddress(s) ? s : "";
+    s = s.toUpperCase(Locale.ROOT);
+    return BluetoothAdapter.checkBluetoothAddress(s) ? s : "";
   }
 
   static String label(SharedPreferences p, String id) {
@@ -58,6 +59,7 @@ final class Devices {
     if (device == null || device.getType() != AudioDeviceInfo.TYPE_BLUETOOTH_A2DP) return;
     AudioDeviceInfo latest = output(a);
     if (latest != null
+        && latest.getType() == device.getType()
         && latest.getId() == device.getId()
         && Objects.equals(device.getAddress(), latest.getAddress())) add(p, latest);
   }
@@ -73,10 +75,21 @@ final class Devices {
     return null;
   }
 
+  static boolean mediaOutput(AudioDeviceInfo device) {
+    if (device == null) return false;
+    int type = device.getType();
+    return type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP
+        || type == AudioDeviceInfo.TYPE_BLE_HEADSET
+        || type == AudioDeviceInfo.TYPE_BLE_SPEAKER;
+  }
+
   static String lookup(Context c, AudioDeviceInfo d) {
-    if (d == null || d.getType() != AudioDeviceInfo.TYPE_BLUETOOTH_A2DP) return null;
+    if (!mediaOutput(d)) return null;
     SharedPreferences prefs = Watch.prefs(c);
     String address = address(d.getAddress());
+    // Low Energy endpoints must match an explicitly enrolled, identifiable output.
+    if (d.getType() != AudioDeviceInfo.TYPE_BLUETOOTH_A2DP)
+      return !address.isEmpty() && saved(prefs).contains(address) ? address : null;
     String match = resolve(prefs, address, String.valueOf(d.getProductName()));
     if (match != null || address.isEmpty() || !saved(prefs).contains(LEGACY)) return match;
     // Some Samsung routes report a generic product name. Keep the v2 Bluetooth name fallback.
@@ -118,11 +131,20 @@ final class Devices {
   }
 
   static String add(SharedPreferences p, AudioDeviceInfo d) {
-    if (d == null || d.getType() != AudioDeviceInfo.TYPE_BLUETOOTH_A2DP) return null;
+    if (!mediaOutput(d)) return null;
     String name = d.getProductName().toString().trim();
     String id = address(d.getAddress());
-    if (id.isEmpty() && !LEGACY.equalsIgnoreCase(name)) return null;
-    if (id.isEmpty()) id = LEGACY;
+    if (id.isEmpty()) {
+      if (d.getType() != AudioDeviceInfo.TYPE_BLUETOOTH_A2DP || !LEGACY.equalsIgnoreCase(name))
+        return null;
+      id = LEGACY;
+    }
+    return saveProfile(p, id, name);
+  }
+
+  static String saveProfile(SharedPreferences p, String id, String name) {
+    if (!LEGACY.equals(id) && address(id).isEmpty()) return null;
+    if (name == null || name.trim().isEmpty()) name = "Bluetooth audio";
     Set<String> devices = list(p);
     devices.add(id);
     p.edit()
@@ -132,6 +154,61 @@ final class Devices {
         .putBoolean("armed", false)
         .apply();
     return id;
+  }
+
+  // Queried once when the picker opens or returns from Android settings. Never starts discovery.
+  static final class Paired {
+    final String id, name;
+    final boolean audio;
+
+    Paired(String id, String name, boolean audio) {
+      this.id = id;
+      this.name = name;
+      this.audio = audio;
+    }
+  }
+
+  static List<Paired> paired(Context c) {
+    BluetoothAdapter adapter = c.getSystemService(BluetoothManager.class).getAdapter();
+    if (adapter == null || !adapter.isEnabled()) return null;
+    List<Paired> result = new ArrayList<>();
+    for (BluetoothDevice item : adapter.getBondedDevices()) {
+      String id = address(item.getAddress());
+      if (id.isEmpty()) continue;
+      String name = null;
+      BluetoothClass kind = null;
+      try {
+        name = item.getAlias();
+      } catch (RuntimeException ignored) {
+        // Some devices only expose the original Bluetooth name.
+      }
+      try {
+        if (name == null || name.trim().isEmpty()) name = item.getName();
+        kind = item.getBluetoothClass();
+      } catch (RuntimeException ignored) {
+        // A missing name or class on one device should not hide all other pairings.
+      }
+      if (name == null || name.trim().isEmpty()) name = "Bluetooth device";
+      boolean audio =
+          kind != null && kind.getMajorDeviceClass() == BluetoothClass.Device.Major.AUDIO_VIDEO;
+      result.add(new Paired(id, name.trim(), audio));
+    }
+    result.sort(
+        Comparator.comparing((Paired p) -> !p.audio)
+            .thenComparing(p -> p.name, String.CASE_INSENSITIVE_ORDER)
+            .thenComparing(p -> p.id));
+    return result;
+  }
+
+  static boolean bonded(Context c, String id) {
+    try {
+      BluetoothAdapter adapter = c.getSystemService(BluetoothManager.class).getAdapter();
+      return adapter != null
+          && adapter.isEnabled()
+          && adapter.getRemoteDevice(id).getBondState() == BluetoothDevice.BOND_BONDED;
+    } catch (RuntimeException unavailable) {
+      return false;
+    }
   }
 
   static void forget(SharedPreferences p, String id) {

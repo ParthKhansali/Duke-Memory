@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="local.duke.memory" android:versionCode="5" android:versionName="5.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="local.duke.memory" android:versionCode="6" android:versionName="5.1">
 <uses-sdk android:minSdkVersion="33" android:targetSdkVersion="36"/>
 <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
 <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
@@ -11,7 +11,8 @@
 <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
 </activity>
 <service android:name=".Watch" android:foregroundServiceType="connectedDevice" android:exported="false"/>
-<receiver android:name=".Boot" android:exported="true"><intent-filter><action android:name="android.bluetooth.a2dp.profile.action.CONNECTION_STATE_CHANGED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter></receiver>
+<receiver android:name=".Boot" android:exported="true"><intent-filter><action android:name="android.bluetooth.a2dp.profile.action.CONNECTION_STATE_CHANGED"/>
+<action android:name="android.bluetooth.action.LE_AUDIO_CONNECTION_STATE_CHANGED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter></receiver>
 <service android:name=".QuietTile" android:label="Quiet now" android:icon="@drawable/mini" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" android:exported="true">
 <meta-data android:name="android.service.quicksettings.ACTIVE_TILE" android:value="true"/>
 <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>

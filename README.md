@@ -4,21 +4,28 @@ When a laptop drops off a multipoint headset, the phone can stay connected and t
 
 **[Download the signed APK](https://github.com/ParthKhansali/Duke-Memory/releases/latest)** · [How it started](https://www.parthkhansali.tech/projects/duke-memory/) · [Report a device issue](https://github.com/ParthKhansali/Duke-Memory/issues/new/choose)
 
-Android 13+ · Bluetooth Classic stereo (A2DP) · Apache 2.0
+Android 13+ · Bluetooth media volume · Apache 2.0
 
 <p>
-  <img src="docs/connected.png" width="245" alt="Simulated Bluetooth output restored to step 4 of 15 in dark mode">
-  <img src="docs/disconnected.png" width="245" alt="Phone media in light mode with the headphones disconnected.">
-  <img src="docs/settings.png" width="245" alt="Sky record color, motion preferences, devices and Quick Settings">
+  <img src="docs/connected.png" width="183" alt="Simulated Bluetooth output restored to step 4 of 15 in dark mode">
+  <img src="docs/disconnected.png" width="183" alt="Phone media in light mode with the headphones disconnected.">
+  <img src="docs/devices.png" width="183" alt="Add device and manage a headset and speaker independently">
+  <img src="docs/settings.png" width="183" alt="Sky record color, motion preferences, devices and Quick Settings">
 </p>
 
-These are Android emulator captures. The dark screens use a simulated headphone identity. The light screen shows the release app with no headset connected.
+These are Android emulator captures. The dark screens use simulated headset and speaker profiles. The light screen shows the release app with no headset connected.
 
 ## Get started
 
 1. Pause playback and take off your headphones for setup. Open Duke Memory and allow **Nearby devices**. The first identifiable Bluetooth Classic stereo output you use becomes your first profile. Connect it now or later.
 2. A new profile starts low, around 10% rounded down or one step on short scales. Duke leaves a quieter level alone. Wait two seconds, then use your volume buttons one step at a time. Duke learns those adjustments.
-3. For another device, select it as Android’s media output and tap **Add device**. Notifications are optional. Enable them for a connected shortcut and a reminder if Android blocks a restart.
+3. For another device, tap the **Bluetooth icon** on Home or go to **Settings > My devices > Add device**. Choose a paired device and tap **Save device**. You can do this while it is disconnected or while another headset is in use. Notifications are optional. Enable them for a connected shortcut and a reminder if Android blocks a restart.
+
+## Add a headset, speaker or car
+
+Pair it in Android Bluetooth settings first. Duke reads your paired list on request. It never starts a scan or switches the route. Check **Other paired devices** if Android has not classified your speaker. Only media outputs can use a saved profile. Each device has its own level, maximum, pause and pin. If memory is off, saving a profile leaves it off.
+
+Duke can watch one identifiable media output at a time. First-use setup supports Bluetooth Classic stereo (A2DP). You can explicitly add LE Audio headphones or speakers. Some phones hide addresses, change them or report a group differently. If a saved profile does not activate, select the device for media in Android, then try **Remember current output** in Duke. A hidden address can prevent a dependable match.
 
 ## Set the level
 
@@ -31,7 +38,7 @@ Duke checks for one supported local media route and normal audio mode before wri
 - **Quiet now** lowers an active saved output to the starting range. It also updates memory unless the target is pinned. You can add the shortcut from Settings to Quick Settings, or use the connected notification.
 - **Device controls** lets you pin a reconnect level, set a maximum, pause one device or forget it. The maximum rounds down to whole media steps. Move it to 100% to turn it off.
 - **Stop autoplay** is off by default. If music was idle at connection, Duke can send a single pause request for music detected in the first three seconds. A player may ignore it. It can also pause a song you start yourself.
-- **Activity** shows the last confirmed automatic correction and a manual refresh. **Settings** includes four record colors and reduced motion. Tap the record for a silent spin. A back swipe on supported Android versions previews the previous page. Cancel to keep editing.
+- **Activity** shows the last confirmed automatic correction and a manual refresh. **Settings** includes four record colors. **Reduce motion** starts off and changes only when you choose it. Android can separately disable system animations. The record and waveform follow slider movement and volume keys while Home is visible. Tap the record for a silent spin. A back swipe on supported Android versions previews the previous page. Cancel to keep editing.
 
 Installing over an earlier Duke build preserves its ZEB-DUKE settings if the signing certificate matches. Use the release APK for upgrades. A locally built debug APK uses a different key.
 
@@ -47,7 +54,7 @@ On reconnect Duke lowers levels above the stored target for about 1.8 seconds. A
 
 - No repeating polling loop, network access, analytics, microphone, location access, wake locks or audio processing. While connected, a foreground service listens for volume, routing and playback changes. Short checks follow transitions. It exits after the last enrolled output disappears.
 - The app stores device identifiers, display names, preferences and the most recent correction per device locally. Android backup is disabled. See [privacy and permissions](docs/PRIVACY.md).
-- Automatic memory requires a single identifiable active A2DP output. LE Audio, simultaneous routes and firmware-only jumps are outside this release. Android may delay or suppress events. Reopen Duke and tap Retry monitor if monitoring does not resume.
+- Simultaneous media outputs and firmware-only jumps are outside this release. LE Audio matching and background restart behavior still need physical testing. Android may delay or suppress events. Reopen Duke and tap Retry monitor if monitoring does not resume.
 - Device-specific behavior and battery costs still need measurements on phones. [Test plan](docs/TESTING.md) · [Research and alternatives](docs/RESEARCH.md)
 
 ## Build
