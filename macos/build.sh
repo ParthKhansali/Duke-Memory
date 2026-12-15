@@ -21,7 +21,11 @@ if [[ "${1:-}" == release || "$(sysctl -n hw.optional.arm64 2>/dev/null || true)
 fi
 swiftc -swift-version 5 -Osize -whole-module-optimization -target "${arch}-apple-macos13.0" \
   macos/{Profile,Audio,Views,main}.swift -o "$bundle/Contents/MacOS/DukeMemory"
-lipo -verify_arch "$arch" "$bundle/Contents/MacOS/DukeMemory"
+built_arch=$(lipo -archs "$bundle/Contents/MacOS/DukeMemory")
+if [[ "$built_arch" != "$arch" ]]; then
+  echo "Expected $arch executable, found $built_arch" >&2
+  exit 1
+fi
 echo "Verified native $arch executable"
 codesign --force --sign "${DUKE_SIGN_IDENTITY:--}" "$bundle"
 codesign --verify --strict "$bundle"
