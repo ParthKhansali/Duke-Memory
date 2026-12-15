@@ -2,11 +2,22 @@
 
 When a laptop drops off a multipoint headset, the phone can stay connected and the volume can jump. Duke Memory remembers gradual volume adjustments for each saved Bluetooth output on Android and Mac. When the system reports a sudden increase, Duke can turn it back down. Each app works independently.
 
-**[Android 5.1.1 APK](https://github.com/ParthKhansali/Duke-Memory/releases/latest)** · **[Mac 1.0 for Apple silicon](https://github.com/ParthKhansali/Duke-Memory/releases/tag/mac-v1.0)** · [How it started](https://www.parthkhansali.tech/projects/duke-memory/) · [Report a device issue](https://github.com/ParthKhansali/Duke-Memory/issues/new/choose)
+## Download
 
-Android 13+ · macOS 13+ · Apache 2.0
+| Platform | Installer | Requirements | Setup |
+| --- | --- | --- | --- |
+| **Mac** | **[Download Mac 1.0 ZIP](https://github.com/ParthKhansali/Duke-Memory/releases/download/mac-v1.0/Duke-Memory-macOS.zip)** | Apple silicon (M1, M2 or later), macOS 13+ | [Mac guide](macos/README.md) |
+| **Android** | **[Download Android 5.1.1 APK](https://github.com/ParthKhansali/Duke-Memory/releases/download/v5.1.1/Duke-Memory.apk)** | Android 13+ | [Android guide](#get-started-on-android) |
 
-**On Mac** open [the Mac setup and build guide](macos/README.md). The app uses a headphones icon while protecting a saved output. The Mac download is ad hoc signed and has not been notarized.
+[Both downloads and checksums](https://github.com/ParthKhansali/Duke-Memory/releases/latest) · [How it started](https://www.parthkhansali.tech/projects/duke-memory/) · [Report a device issue](https://github.com/ParthKhansali/Duke-Memory/issues/new/choose) · Apache 2.0
+
+## Mac
+
+The Mac app runs natively on Apple silicon. Move it to Applications, open it and save the selected Bluetooth output in **My devices**. Enable **Open at login** in Settings. A headphones icon appears while Duke is watching a saved output. Reopen the window from Spotlight.
+
+The Mac ZIP is ad hoc signed and has not been notarized. If Gatekeeper blocks it, [review the source and build locally](macos/README.md#build-and-test).
+
+<img src="macos/preview.png" width="285" alt="Duke Memory for Mac showing a simulated headset at 31 percent">
 
 ## Android
 

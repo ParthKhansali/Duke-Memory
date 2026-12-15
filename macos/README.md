@@ -30,6 +30,6 @@ With a current Xcode command line toolchain on a Mac, run these from the reposit
 unzip -tq build/Duke-Memory-macOS.zip
 ```
 
-The build targets the host architecture and uses the existing cat icon. For a first local install use `./macos/build.sh install`. This checks for a previous copy, puts the app in the user's Applications folder and opens it. Quit and archive the previous bundle before upgrading. Keep the bundle identifier unchanged to preserve profiles. Do not publish preferences or device IDs.
+The build detects Apple silicon even in a translated Terminal and uses the existing cat icon. Intel Macs can build for their host locally. Maintainers use `./macos/build.sh release` for an ARM64 release on either host. The build verifies the resulting architecture and signature. For a first local install use `./macos/build.sh install`. This checks for a previous copy, puts the app in the user's Applications folder and opens it. Quit and archive the previous bundle before upgrading. Keep the bundle identifier unchanged to preserve profiles. Do not publish preferences or device IDs.
 
 Before a release, verify one Spotlight result, reopen twice, close the window, check login registration and test light and dark themes. Test volume jumps with simulated values. With a real output, use paused playback and low levels to check reconnects, ordinary steps, mute, pause, output changes during a drag and profile isolation.

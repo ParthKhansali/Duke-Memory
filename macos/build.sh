@@ -13,8 +13,16 @@ cp macos/Info.plist "$bundle/Contents/"
 cp docs/icon.png "$bundle/Contents/Resources/Duke.png"
 swift macos/Icon.swift "$temp/Duke.iconset"
 iconutil -c icns -o "$bundle/Contents/Resources/Duke.icns" "$temp/Duke.iconset"
-swiftc -swift-version 5 -Osize -whole-module-optimization -target "$(uname -m)-apple-macos13.0" \
+# A translated Terminal reports x86_64 even on Apple silicon. Keep local
+# installs native, and always produce ARM64 for the public release.
+arch=$(uname -m)
+if [[ "${1:-}" == release || "$(sysctl -n hw.optional.arm64 2>/dev/null || true)" == 1 ]]; then
+  arch=arm64
+fi
+swiftc -swift-version 5 -Osize -whole-module-optimization -target "${arch}-apple-macos13.0" \
   macos/{Profile,Audio,Views,main}.swift -o "$bundle/Contents/MacOS/DukeMemory"
+lipo -verify_arch "$arch" "$bundle/Contents/MacOS/DukeMemory"
+echo "Verified native $arch executable"
 codesign --force --sign "${DUKE_SIGN_IDENTITY:--}" "$bundle"
 codesign --verify --strict "$bundle"
 ditto -c -k --keepParent "$bundle" "$temp/Duke-Memory-macOS.zip"
