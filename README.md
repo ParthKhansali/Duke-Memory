@@ -7,7 +7,7 @@ When a laptop drops off a multipoint headset, the phone can stay connected and t
 | Platform | Installer | Requirements | Setup |
 | --- | --- | --- | --- |
 | **Mac** | **[Download Mac 1.0 ZIP](https://github.com/ParthKhansali/Duke-Memory/releases/download/mac-v1.0/Duke-Memory-macOS.zip)** | Apple silicon (M1, M2 or later), macOS 13+ | [Mac guide](macos/README.md) |
-| **Android** | **[Download Android 5.1.1 APK](https://github.com/ParthKhansali/Duke-Memory/releases/download/v5.1.1/Duke-Memory.apk)** | Android 13+ | [Android guide](#get-started-on-android) |
+| **Android** | **[Download Android 5.1.2 APK](https://github.com/ParthKhansali/Duke-Memory/releases/download/v5.1.2/Duke-Memory.apk)** | Android 13+ | [Android guide](#get-started-on-android) |
 
 [Both downloads and checksums](https://github.com/ParthKhansali/Duke-Memory/releases/latest) · [How it started](https://www.parthkhansali.tech/projects/duke-memory/) · [Report a device issue](https://github.com/ParthKhansali/Duke-Memory/issues/new/choose) · Apache 2.0
 
@@ -15,7 +15,7 @@ When a laptop drops off a multipoint headset, the phone can stay connected and t
 
 The Mac app runs natively on Apple silicon. Move it to Applications, open it and save the selected Bluetooth output in **My devices**. Enable **Open at login** in Settings. A headphones icon appears while Duke is watching a saved output. Reopen the window from Spotlight.
 
-The Mac ZIP is ad hoc signed and has not been notarized. If Gatekeeper blocks it, [review the source and build locally](macos/README.md#build-and-test).
+The Mac ZIP is ad hoc signed and has not been notarized. If Gatekeeper blocks it, [review the source and build locally for free](macos/README.md#free-local-install). Keep Gatekeeper enabled.
 
 <img src="macos/preview.png" width="285" alt="Duke Memory for Mac showing a simulated headset at 31 percent">
 
@@ -32,9 +32,11 @@ These Android 5.1 emulator captures predate the 5.1.1 icon update. The dark scre
 
 ## Get started on Android
 
+The signed APK comes from GitHub. Android may ask about installing from outside Google Play. Duke only requests **Nearby devices** on first launch. No microphone, location, Bluetooth scan or internet access is requested. See [permissions and privacy](docs/PRIVACY.md#android).
+
 1. Pause playback and take off your headphones for setup. Open Duke Memory and allow **Nearby devices**. The first identifiable Bluetooth Classic stereo output you use becomes your first profile. Connect it now or later.
 2. A new profile starts low, around 10% rounded down or one step on short scales. Duke leaves a quieter level alone. Wait two seconds, then use your volume buttons one step at a time. Duke learns those adjustments.
-3. For another device, tap the **Bluetooth icon** on Home or go to **Settings > My devices > Add device**. Choose a paired device and tap **Save device**. You can do this while it is disconnected or while another headset is in use. Notifications are optional. Enable them for a connected shortcut and a reminder if Android blocks a restart.
+3. For another device, tap the **Bluetooth icon** on Home or go to **Settings > My devices > Add device**. Choose a paired device and tap **Save device**. You can do this while it is disconnected or while another headset is in use. For optional Quiet now and restart alerts, use **Settings > Notifications**. Memory works with alerts off.
 
 ## Add a headset, speaker or car
 

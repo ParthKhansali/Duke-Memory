@@ -11,3 +11,11 @@ jobs:
           persist-credentials: false
       - run: ./macos/build.sh release
       - run: unzip -tq build/Duke-Memory-macOS.zip
+      - run: cd build && shasum -a 256 -c Duke-Memory-macOS.zip.sha256
+      - name: Require an explicit Developer ID and Keychain profile
+        run: |
+          if ./macos/build.sh notarize >build/preflight.log 2>&1; then
+            exit 1
+          fi
+          grep -q DUKE_NOTARY_PROFILE build/preflight.log
+          test ! -e build/notarized/Duke-Memory-macOS.zip

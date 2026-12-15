@@ -16,6 +16,8 @@ The original ZEB-DUKE headphones paired simultaneously with a Mac and a phone. D
 
 - v5.1.1 (code 7) updates the Android launcher, round icon and themed silhouette to match the dark Mac appearance. Keep the new Android background separate from the record artwork and the original Mac source asset.
 
+- v5.1.2 (code 8) keeps notification consent in Settings. The footer opens Activity even after a denial. The Bluetooth request stays separate. Full builds compare the packaged manifest to app/permissions.txt. Review permission changes explicitly and update docs/PRIVACY.md.
+
 ## Mac 1.0
 
 [Mac setup and release checks](macos/README.md) cover installation and limits. Profile.swift holds correction rules and gesture bounds, Audio.swift bridges output notifications and preferences, Views.swift holds the panel and main.swift owns the application lifecycle. Icon.swift runs only at build time. Preserve local.parth.DukeMemory, the legacy level migration, one main app login item and menu visibility. Keep independent mac-v tags for Mac. The GitHub Latest page must offer both installers together so the stable APK and ZIP download URLs keep working. No real Bluetooth output was available for the initial Mac 1.0 UI and installation checks. Test multi-device reconnect and actual login on hardware when available.
@@ -42,11 +44,11 @@ The public repo is ParthKhansali/Duke-Memory. The canonical project page is http
 
 ## Releases
 
-Use a version code above 7. Increment versionCode and versionName in AndroidManifest.xml and update the version in Panels.java and the separate website src/data/duke.ts. Run tests from a clean checkout. Debug signing stays local. For authorized releases set DUKE_KEYSTORE and DUKE_PASS_FILE to paths outside the checkout. Run ./build.sh, verify apksigner output against the previous release and compute SHA-256. Keep the tag, manifest and published APK aligned. CI builds with a throwaway debug key. Never use that binary as a release.
+Use a version code above 8. Increment versionCode and versionName in AndroidManifest.xml and update the version in Panels.java and the separate website src/data/duke.ts. Run tests from a clean checkout. Debug signing stays local. For authorized releases set DUKE_KEYSTORE and DUKE_PASS_FILE to paths outside the checkout. Run ./build.sh, verify apksigner output against the previous release and compute SHA-256. Keep the tag, manifest and published APK aligned. CI builds with a throwaway debug key. Never use that binary as a release.
 
 ### Download visibility
 
-Mac 1.0 and Android 5.1.1 share the Latest page at v5.1.1. The Mac ZIP there is identical to the mac-v1.0 asset. When preparing a new Latest page, include Duke-Memory.apk and Duke-Memory-macOS.zip with their .sha256 files before publishing. Carry forward the other platform’s verified asset if it did not change. Link both installers above the release notes, list platform versions separately and keep macOS signing status clear. Check both public /releases/latest/download/ URLs against the original files. Update the versioned README links, the dedicated platform tags and the portfolio. For a Mac release run ./macos/build.sh release and verify the extracted ARM64 executable. Never substitute an Android debug build.
+Mac 1.0 and Android 5.1.2 share the Latest page at v5.1.2. The Mac ZIP there is identical to the mac-v1.0 asset. When preparing a new Latest page, include Duke-Memory.apk and Duke-Memory-macOS.zip with their .sha256 files before publishing. Carry forward the other platform’s verified asset if it did not change. Link both installers above the release notes, list platform versions separately and keep macOS signing status clear. Check both public /releases/latest/download/ URLs against the original files. Update the versioned README links, the dedicated platform tags and the portfolio. For a Mac release run ./macos/build.sh release and verify the extracted ARM64 executable. Never substitute an Android debug build. Default Mac releases remain ad hoc. The separate [notarization command](macos/README.md#optional-notarization-for-maintainers) requires an authorized Developer ID and explicit upload. Keep notarized archives separate and verify the stapled ticket on the download before changing status.
 
 ## Next priorities
 

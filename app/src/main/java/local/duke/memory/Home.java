@@ -332,14 +332,7 @@ public class Home extends Activity {
     status = text(foot, "", 13, muted, 530);
     status.setGravity(Gravity.CENTER);
     pad(status, 6, 7);
-    click(
-        foot,
-        0,
-        20,
-        () -> {
-          if (noticesMissing()) notices();
-          else panels.activity();
-        });
+    click(foot, 0, 20, panels::activity);
     boolean fresh =
         !prefs.contains("enabled")
             && !prefs.contains("level")
@@ -368,11 +361,6 @@ public class Home extends Activity {
   protected void onSaveInstanceState(Bundle out) {
     super.onSaveInstanceState(out);
     panels.save(out);
-  }
-
-  boolean noticesMissing() {
-    return Watch.enabled(this)
-        && !getSystemService(NotificationManager.class).areNotificationsEnabled();
   }
 
   void refresh() {
@@ -585,13 +573,11 @@ public class Home extends Activity {
         status,
         !on
             ? "Memory off  ·  View activity"
-            : noticesMissing()
-                ? "Enable alerts for blocked restarts  ↗"
-                : prefs.contains(key("last"))
-                    ? "Last correction   " + prefs.getString(key("last"), "")
-                    : active == null
-                        ? "No background checks while disconnected"
-                        : "Activity  ·  No corrections yet");
+            : prefs.contains(key("last"))
+                ? "Last correction   " + prefs.getString(key("last"), "")
+                : active == null
+                    ? "No background checks while disconnected"
+                    : "Activity  ·  No corrections yet");
   }
 
   void primary() {

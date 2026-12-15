@@ -1,5 +1,17 @@
 # Verification and remaining tests
 
+## 5.1.2 results
+
+- Passed 559,344 rule combinations. Verified the 5.1.1 signing certificate and the same six permissions on 5.1.2. The permission check rejected a separate test manifest that added internet access.
+- On a silent Android 36.1 emulator, upgraded 5.1.1 with Nearby devices granted and notifications denied. Both choices survived. The status opened Activity, the volume stayed at 5 of 15 and no monitoring service ran while disconnected.
+- On a clean install, denied Nearby devices and relaunched. There was no repeat prompt. Chose Turn on memory and granted access. Only Settings > Notifications asked for alerts. After denial and relaunch, Home still showed the disconnected status. Checked light and dark Settings, including 150% text in dark mode. A second explicit tap opened Android's notification settings.
+- This patch has emulator coverage. The Galaxy S23 checks below apply to 5.1.1.
+
+## Mac distribution checks
+
+- The public Mac 1.0 ARM64 ZIP passed strict code signature verification. Its ad hoc signature failed Gatekeeper distribution assessment. No ticket is claimed.
+- The local release build passed 20,402 checks, architecture verification, ZIP integrity and SHA-256 verification. The notarization command refused missing credentials and an unavailable identity before upload. A live Apple submission, stapling and accepted Gatekeeper assessment remain untested.
+
 ## 5.1.1 results
 
 - Passed 559,344 rule combinations. Compared permissions and the release signing certificate with 5.1.

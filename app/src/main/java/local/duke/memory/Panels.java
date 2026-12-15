@@ -23,7 +23,7 @@ final class Panels {
   Palette palette;
   Switch motionSwitch;
   LinearLayout deviceList;
-  View prompt, aboutBadge;
+  View aboutBadge;
   SeekBar draft;
   boolean addShown, wasEnabled;
   String lastActive;
@@ -110,7 +110,6 @@ final class Panels {
       draft = null;
       aboutBadge = latest = null;
       motionSwitch = null;
-      prompt = null;
       deviceList = null;
       h.render();
     } else {
@@ -119,7 +118,6 @@ final class Panels {
         deviceList = null;
         deviceLabels.clear();
       }
-      if (prompt != null && !prompt.isAttachedToWindow()) prompt = null;
       if (draft != null && !draft.isAttachedToWindow()) draft = null;
       if (aboutBadge != null && !aboutBadge.isAttachedToWindow()) aboutBadge = null;
       if (targetLabel != null && !targetLabel.isAttachedToWindow()) {
@@ -417,7 +415,6 @@ final class Panels {
       aboutBadge.setImportantForAccessibility(
           h.motion() ? View.IMPORTANT_FOR_ACCESSIBILITY_YES : View.IMPORTANT_FOR_ACCESSIBILITY_NO);
     }
-    if (prompt != null) prompt.setVisibility(h.noticesMissing() ? View.VISIBLE : View.GONE);
     if (deviceList != null) {
       Set<String> ids = Devices.list(h.prefs);
       boolean bt = h.bluetoothOutput();
@@ -431,7 +428,7 @@ final class Panels {
           alertNote,
           h.getSystemService(NotificationManager.class).areNotificationsEnabled()
               ? "On · Quiet now and restart alerts"
-              : "Off · Allow connected shortcuts");
+              : "Off · Optional Quiet now and restart alerts");
     if (deviceNote != null) h.set(deviceNote, devicesNote());
     if (!deviceLabels.isEmpty())
       for (java.util.Map.Entry<String, TextView> item : deviceLabels.entrySet()) {
@@ -616,14 +613,6 @@ final class Panels {
           h.stage.home();
           h.record.playRecord();
         });
-    if (h.noticesMissing()) {
-      action(
-          BELL,
-          "Enable notifications",
-          "Get a reminder if Android blocks automatic startup.",
-          h::notices);
-      prompt = body.getChildAt(body.getChildCount() - 1);
-    }
     action(TUNE, "How it works", "", this::about);
   }
 
@@ -656,7 +645,7 @@ final class Panels {
     action(QUIET, "Quiet now tile", "Add to Quick Settings", () -> QuietTile.request(h));
     alertNote = action(BELL, "Notifications", "Quiet now and restart alerts", h::notices);
     section("About");
-    action(HEART, "How Duke works", "Version 5.1.1  ·  Works offline", this::about);
+    action(HEART, "How Duke works", "Version 5.1.2  ·  Works offline", this::about);
     refreshTarget(h.audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
   }
 

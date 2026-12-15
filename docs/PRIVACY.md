@@ -8,7 +8,15 @@ The Mac app reads the current audio output, available Bluetooth outputs and chan
 
 ## Android
 
-The Android app has no network permission.
+Duke asks for **Nearby devices** once on first launch. Android groups Bluetooth features under this name. Duke needs [Bluetooth Connect](https://developer.android.com/develop/connectivity/bluetooth/bt-permissions) to recognize a paired output and remember its level. If you decline, volume memory stays off. Tap **Turn on memory** to try again.
+
+**Notifications are optional.** From version 5.1.2, only **Settings > Notifications** starts that request. You can leave alerts off and keep using volume memory. Android [requires a service notification](https://developer.android.com/develop/ui/compose/notifications/notification-permission) while Duke monitors a connected device and may show it in the system task manager even with alerts off.
+
+An installation warning about an APK from outside Google Play comes from Android or your device manufacturer. It is separate from these permissions. Keep device protections enabled. The app has no internet, microphone, location or Bluetooth scan permission.
+
+### What the installed APK declares
+
+Each full build checks the [permission list](../app/permissions.txt) against the packaged APK.
 
 - Nearby devices (Bluetooth connect) identifies the active Bluetooth media output. The Add device page reads paired names, addresses and device classes from Android when opened, refreshed or resumed. Only saved profiles persist. This does not start a discovery scan, pair devices or redirect playback.
 - Modify audio settings lets the app lower the media level automatically and apply deliberate waveform adjustments in either direction. This affects all apps playing through that stream.

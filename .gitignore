@@ -16,3 +16,5 @@ pass
 .DS_Store
 
 HANDOFF.local.md
+*.p8
+*.pfx

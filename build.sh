@@ -35,4 +35,5 @@ else
 fi
 apksigner sign --ks "$key" --ks-pass "$password" --out "$out/Duke-Memory.apk" "$out/aligned.apk"
 apksigner verify --print-certs "$out/Duke-Memory.apk"
+./app/check-permissions.sh "$out/Duke-Memory.apk"
 cp "$out/Duke-Memory.apk" build/Duke-Memory.apk
